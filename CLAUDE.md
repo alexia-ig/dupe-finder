@@ -39,7 +39,7 @@ cd transform && uv run dbt <commande> --profiles-dir .
 make check DBT_TARGET=ci
 ```
 
-À venir (cibles Makefile à créer dans les phases concernées) : `make ingest` (phase 1), `make build` (`dbt build`, phase 1-2), `make serve` (API + front, phase 5).
+À venir (cibles Makefile à créer dans les phases concernées) : `make ingest`, `make audit` et `make fixture` (étape 1a), `make build` (`dbt build`, étape 1b), `make demo` (API + front, étape 1d).
 
 ## Conventions
 
