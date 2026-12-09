@@ -77,6 +77,9 @@ def test_normalize_tag(raw: str, expected: str) -> None:
         (["en:eye-contour-creams"], "eye_care"),  # eye care wins over cream
         (["nl:dagcreme"], "moisturizer"),
         (["en:face"], "face_other"),  # generic face tag
+        (["en:cleansers", "en:make-up-removers"], "cleanser"),
+        (["en:face", "fr:huile-demaquillante"], "cleanser"),
+        (["en:serums", "en:snail-mucin-essences"], "serum"),  # "snail" is not "nail"
     ],
 )
 def test_face_care_products_are_kept_with_subcategory(tags: list[str], subcategory: str) -> None:
@@ -95,6 +98,12 @@ def test_face_care_products_are_kept_with_subcategory(tags: list[str], subcatego
         ["en:facial-creams", "en:body-creams"],  # face and body: excluded for now
         ["en:skin-care"],  # ambiguous only: not in R1
         ["en:shampoos"],
+        # R1 amendment (step 1b): the remover exception covers face and eye makeup
+        # removers only; nail products are always excluded.
+        ["en:face", "en:cleansers", "en:nail-polish-remover"],
+        ["en:face", "en:cleansers", "de:nagellackentferner"],
+        ["en:face", "fr:dissolvants"],
+        ["en:face", "en:hair-removal"],
         [],
         None,
     ],
