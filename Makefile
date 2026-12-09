@@ -19,12 +19,21 @@ unexport SSLKEYLOGFILE
 DBT := cd transform && uv run dbt
 DBT_FLAGS := --profiles-dir .
 
+# The ci target reads the frozen 200-product fixture instead of data/raw/ (same source,
+# only the dbt var obf_face_care_path changes; path relative to transform/).
+OBF_FIXTURE_PATH := ../tests/fixtures/obf_face_care_sample.parquet
+ifeq ($(DBT_TARGET),ci)
+DBT_VARS := --vars '{obf_face_care_path: $(OBF_FIXTURE_PATH)}'
+else
+DBT_VARS :=
+endif
+
 # Open Beauty Facts export version (Hugging Face dataset commit). Pinned to the version
 # analyzed in docs/AUDIT_OBF.md so that figures stay reproducible.
 # Latest version: `make ingest OBF_REVISION=main`.
 OBF_REVISION ?= ff6f2aa58d6a7b440200775d53ded8c931249ff8
 
-.PHONY: help setup lint format test dbt-deps dbt-debug check clean ingest audit fixture
+.PHONY: help setup lint format test dbt-deps dbt-debug check build clean ingest audit fixture
 
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -54,6 +63,9 @@ dbt-debug: ## Check dbt config and DuckDB connection for DBT_TARGET
 	$(DBT) debug $(DBT_FLAGS)
 
 check: lint test dbt-debug ## Everything that must pass before saying "done"
+
+build: ## dbt build (seeds, models, tests) on DBT_TARGET; dev needs `make ingest` first
+	$(DBT) build $(DBT_FLAGS) $(DBT_VARS)
 
 ingest: ## Download OBF export (OBF_REVISION), verify it, build data/raw/obf_face_care.parquet
 	uv run python -m ingestion.obf.download --revision $(OBF_REVISION)

@@ -27,3 +27,9 @@ models:
 seeds:
   dupe_finder:
     +quote_columns: false
+
+vars:
+  # Raw OBF face-care Parquet written by `make ingest`, path relative to transform/.
+  # The Makefile overrides it with the CI fixture when DBT_TARGET=ci (same source, same
+  # models, only the file changes).
+  obf_face_care_path: ../data/raw/obf_face_care.parquet

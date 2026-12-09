@@ -51,3 +51,7 @@ jobs:
 
       - name: Check (lint + tests + dbt debug)
         run: make check
+
+      # dbt seeds, models and tests on the 200-product fixture (DBT_TARGET=ci).
+      - name: Build (dbt build on the CI fixture)
+        run: make build

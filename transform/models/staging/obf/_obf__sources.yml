@@ -1,0 +1,20 @@
+sources:
+  - name: obf
+    description: >
+      Open Beauty Facts export (ODbL), filtered on face care by the Python ingestion
+      (rule R1, ADR 0002) and written as Parquet. dbt reads the file in place
+      (dbt-duckdb external source): the Python / dbt boundary is the Parquet file.
+    tables:
+      - name: face_care
+        description: >
+          One row per OBF face-care product with a non-empty ingredient list.
+          Lineage (export commit, SHA-256, filter rule version) is in the
+          `.meta.json` file next to the Parquet.
+        config:
+          external_location: "{{ var('obf_face_care_path') }}"
+        columns:
+          - name: code
+            description: OBF barcode.
+            data_tests:
+              - not_null
+              - unique

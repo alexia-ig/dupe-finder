@@ -1,0 +1,50 @@
+models:
+  - name: stg_obf__products
+    description: >
+      OBF face-care products, one row per barcode: renamed and typed, with the
+      normalized brand and name keys used by the uniqueness rule. No row is filtered
+      here; exclusions are traced in `int_products_excluded`.
+    columns:
+      - name: code
+        description: OBF barcode, natural key of the product.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: Product name as entered in OBF (null if empty).
+      - name: brands
+        description: Brand(s) as entered in OBF, comma-separated (null if empty).
+      - name: categories_tags
+        description: Normalized OBF category tags.
+      - name: face_care_subcategory
+        description: Face-care sub-category assigned by rule R1 (ADR 0002).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - cleanser
+                  - eye_care
+                  - face_other
+                  - mask_exfoliant
+                  - moisturizer
+                  - serum
+                  - toner
+      - name: ingredients_text
+        description: Raw ingredient list, in the language of `ingredients_lang`.
+        data_tests:
+          - not_null
+      - name: ingredients_lang
+        description: Language of the ingredient list.
+      - name: product_lang
+        description: Main language of the OBF product page.
+      - name: quantity
+        description: Free-text quantity (e.g. "50 ml").
+      - name: last_modified_at
+        description: Last modification of the OBF record (UTC).
+        data_tests:
+          - not_null
+      - name: brand_key
+        description: Brand, lower case, whitespace collapsed ('' if missing).
+      - name: product_name_key
+        description: Product name, lower case, whitespace collapsed ('' if missing).
