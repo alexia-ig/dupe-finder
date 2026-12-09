@@ -55,3 +55,8 @@ jobs:
       # dbt seeds, models and tests on the 200-product fixture (DBT_TARGET=ci).
       - name: Build (dbt build on the CI fixture)
         run: make build
+
+      # API routes on the database just built (checks the marts still have the
+      # columns the API reads).
+      - name: API integration tests (CI database)
+        run: make test-integration

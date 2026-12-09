@@ -80,8 +80,20 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1c — API
 
-- [ ] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
+- [x] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
+- [x] Fiche produit, `/health`, documentation OpenAPI, CORS limité à localhost
+- [x] Score de 0 à 100, étiquettes de ressemblance et ingrédients communs calculés dans dbt
+- [x] Tests des routes (base DuckDB construite dans le test) et tests d'intégration en CI sur la base `ci`
+- [x] Cibles Makefile `api` et `test-integration`
 - **Sortie :** les deux routes répondent en local, avec leurs tests.
+
+> **Décisions prises.**
+>
+> - **Dépendances** : `fastapi` et `uvicorn` (principal), `httpx` (dev) ; `duckdb` déclaré explicitement (l'API l'importe directement), à la version déjà verrouillée.
+> - **Aucun calcul dans l'API** : score, étiquettes, recherche normalisée (`search_text`) et ingrédients communs (`fct_product_similarity_ingredient`) viennent de dbt.
+> - **Étiquettes** « Très proche / Proche / Assez proche » : seuils provisoires 0,50 / 0,35 / 0,20 en `vars`, à caler à l'étape 1d. Le score de 0 à 100 n'est pas un pourcentage ([SCORING.md](SCORING.md)).
+> - **Affichage** : les cartes de résultats montrent l'étiquette et les ingrédients communs principaux, sans score chiffré ; le score reste dans l'API pour le tri et la transparence technique ([PRD.md](PRD.md)).
+> - `/compare/inci` reportée.
 
 ### 1d — Front
 
@@ -106,6 +118,7 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
 - [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
 - [ ] Dédoublonnage multilingue complet : un même produit vendu sous des noms traduits (à l'étape 1b, seule la règle « même marque et J = 1 » l'écarte des voisins)
+- [ ] Normalisation des marques : variantes d'une même marque comptées comme des marques différentes (« Vivi verde » et « vivi verde coop » ; « Garnier Skinactive », « Garnier » et « L'Oréal, L'Oreal Consumer products, Garnier »). Conséquence : les règles « même marque » (doublons, J = 1) ne les voient pas
 - [ ] Rapprochements laissés de côté à l'étape 1b, à trancher avec CosIng :
   - [ ] `vitamin e` (8 produits) et `vitamina e` (2) : `tocopherol` ou `tocopheryl acetate` ?
   - [ ] `ci 77891` (36) et `titanium dioxide` (33) : même molécule, fonctions différentes (pigment ou filtre UV) ;
@@ -161,6 +174,10 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 - **V2 :** affichage des prix (Open Prices et saisie datée, derrière un connecteur de prix générique), signalements, recherche de parfums par notes, solaires et autres catégories, embeddings comparés au score de base, variante Snowflake.
 - **V3 :** scan de code-barres, OCR d'étiquette.
+
+## Dette technique
+
+- [ ] **Avertissement Starlette sur `TestClient`** (relevé à l'étape 1c, Starlette 1.10.0 via FastAPI 0.166.0, httpx 0.29.0). Les tests de l'API affichent : `` StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead. `` Décision : ne rien ajouter et ne pas filtrer l'avertissement ; à traiter quand FastAPI documentera la migration.
 
 ## Risques et parades
 

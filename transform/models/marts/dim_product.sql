@@ -69,5 +69,12 @@ select
     has_uv_filter_ingredient,
     has_spf_in_name,
     has_uv_filter_ingredient or has_spf_in_name as contains_uv_filter,
-    'https://world.openbeautyfacts.org/product/' || code as obf_url
+    'https://world.openbeautyfacts.org/product/' || code as obf_url,
+    -- Search key for the API: brand and name, lower case, no accents, spaces collapsed.
+    trim(
+        regexp_replace(
+            lower(strip_accents(coalesce(brands, '') || ' ' || coalesce(product_name, ''))),
+            '\s+', ' ', 'g'
+        )
+    ) as search_text
 from flagged

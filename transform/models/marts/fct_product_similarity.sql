@@ -121,6 +121,20 @@ select
     neighbor_rank,
     similarity_j_idf,
     similarity_j,
-    shared_ingredient_count
+    shared_ingredient_count,
+    -- Score 0-100 (step 1c: J with rarity weights only), for ranking and the API. Not a
+    -- percentage of resemblance; the interface shows the label instead (docs/SCORING.md).
+    cast(round(100 * similarity_j_idf) as integer) as similarity_score,
+    -- Provisional thresholds (vars), to be tuned at step 1d.
+    case
+        when similarity_j_idf >= {{ var('label_very_close_min') }} then 'very_close'
+        when similarity_j_idf >= {{ var('label_close_min') }} then 'close'
+        when similarity_j_idf >= {{ var('label_somewhat_close_min') }} then 'somewhat_close'
+    end as similarity_level,
+    case
+        when similarity_j_idf >= {{ var('label_very_close_min') }} then 'Très proche'
+        when similarity_j_idf >= {{ var('label_close_min') }} then 'Proche'
+        when similarity_j_idf >= {{ var('label_somewhat_close_min') }} then 'Assez proche'
+    end as similarity_label
 from ranked
 where neighbor_rank <= {{ var('top_k_neighbors') }}

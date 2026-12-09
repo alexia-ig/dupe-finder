@@ -57,6 +57,12 @@ models:
         description: Product page on Open Beauty Facts.
         data_tests:
           - not_null
+      - name: search_text
+        description: >
+          Brand and name, lower case, without accents, spaces collapsed. Used by the
+          API search (each word of the query must appear in it).
+        data_tests:
+          - not_null
 
   - name: dim_ingredient
     description: >
@@ -244,3 +250,92 @@ models:
           - dbt_expectations.expect_column_values_to_be_between:
               arguments:
                 min_value: 1
+      - name: similarity_score
+        description: >
+          round(100 x similarity_j_idf), integer 0-100, used for ranking and technical
+          transparency. Not a percentage of resemblance and not shown in the interface,
+          which shows the label and the main shared ingredients.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: similarity_level
+        description: >
+          Code of the similarity label (provisional thresholds in vars): very_close,
+          close, somewhat_close, or null below `label_somewhat_close_min`.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - very_close
+                  - close
+                  - somewhat_close
+      - name: similarity_label
+        description: >
+          Label shown in the interface (French): Très proche, Proche, Assez proche,
+          or null.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Très proche
+                  - Proche
+                  - Assez proche
+
+  - name: fct_product_similarity_ingredient
+    description: >
+      Explanation of each neighbour pair: one row per pair of
+      `fct_product_similarity` and shared ingredient, ranked by contribution to J
+      with rarity weights (the smaller of the two rarity weights).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_key
+              - neighbor_product_key
+              - ingredient_key
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_key
+              - neighbor_product_key
+              - contribution_rank
+    columns:
+      - name: product_key
+        description: Reference product.
+        data_tests:
+          - not_null
+      - name: neighbor_product_key
+        description: Neighbour product.
+        data_tests:
+          - not_null
+      - name: ingredient_key
+        description: Shared ingredient (dim_ingredient).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_ingredient')
+                field: ingredient_key
+      - name: ingredient_name
+        description: Master name of the shared ingredient.
+        data_tests:
+          - not_null
+      - name: ingredient_position
+        description: Position in the reference product.
+        data_tests:
+          - not_null
+      - name: neighbor_ingredient_position
+        description: Position in the neighbour product.
+        data_tests:
+          - not_null
+      - name: contribution_weight
+        description: Smaller of the two rarity weights (its share of the J numerator).
+        data_tests:
+          - not_null
+      - name: contribution_rank
+        description: 1 = heaviest shared ingredient of the pair.
+        data_tests:
+          - not_null

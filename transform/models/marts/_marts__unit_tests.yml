@@ -283,5 +283,52 @@ unit_tests:
             cast(null as bigint) as neighbor_rank,
             cast(null as double) as similarity_j_idf,
             cast(null as double) as similarity_j,
-            cast(null as bigint) as shared_ingredient_count
+            cast(null as bigint) as shared_ingredient_count,
+            cast(null as integer) as similarity_score,
+            cast(null as varchar) as similarity_level,
+            cast(null as varchar) as similarity_label
         where false
+
+  - name: similarity_labels_follow_thresholds
+    description: >
+      Thresholds 0.50 / 0.35 / 0.20 (provisional); below 0.20 there is no label.
+      Score = round(100 x J idf). r = c1 (J 1), r / c2 and c1 / c2 share a and b
+      (J 0.6 / 1.4 = 0.43), c3 shares only a with the others (J 0.3 / 1.7 = 0.18).
+    model: fct_product_similarity
+    overrides:
+      vars:
+        label_very_close_min: 0.50
+        label_close_min: 0.35
+        label_somewhat_close_min: 0.20
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: r, ingredient_key: a, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: r, ingredient_key: b, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: c1, ingredient_key: a, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: c1, ingredient_key: b, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: c2, ingredient_key: a, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: c2, ingredient_key: b, ingredient_weight: 0.1, rarity_weight: 0.1}
+          - {product_key: c2, ingredient_key: x, ingredient_weight: 0.4, rarity_weight: 0.4}
+          - {product_key: c3, ingredient_key: a, ingredient_weight: 0.3, rarity_weight: 0.3}
+          - {product_key: c3, ingredient_key: y, ingredient_weight: 0.7, rarity_weight: 0.7}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: r, code: r, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: c1, code: c1, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: c2, code: c2, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: c3, code: c3, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+    expect:
+      rows:
+        - {product_key: r, neighbor_product_key: c1, similarity_score: 100, similarity_level: very_close, similarity_label: "Très proche"}
+        - {product_key: r, neighbor_product_key: c2, similarity_score: 43, similarity_level: close, similarity_label: "Proche"}
+        - {product_key: r, neighbor_product_key: c3, similarity_score: 18, similarity_level: null, similarity_label: null}
+        - {product_key: c1, neighbor_product_key: r, similarity_score: 100, similarity_level: very_close, similarity_label: "Très proche"}
+        - {product_key: c1, neighbor_product_key: c2, similarity_score: 43, similarity_level: close, similarity_label: "Proche"}
+        - {product_key: c1, neighbor_product_key: c3, similarity_score: 18, similarity_level: null, similarity_label: null}
+        - {product_key: c2, neighbor_product_key: r, similarity_score: 43, similarity_level: close, similarity_label: "Proche"}
+        - {product_key: c2, neighbor_product_key: c1, similarity_score: 43, similarity_level: close, similarity_label: "Proche"}
+        - {product_key: c2, neighbor_product_key: c3, similarity_score: 18, similarity_level: null, similarity_label: null}
+        - {product_key: c3, neighbor_product_key: r, similarity_score: 18, similarity_level: null, similarity_label: null}
+        - {product_key: c3, neighbor_product_key: c1, similarity_score: 18, similarity_level: null, similarity_label: null}
+        - {product_key: c3, neighbor_product_key: c2, similarity_score: 18, similarity_level: null, similarity_label: null}

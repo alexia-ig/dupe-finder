@@ -81,20 +81,23 @@ La stack reste gratuite, locale d'abord, et alignée sur les offres Analytics En
 
 ## 3. API et interface web
 
-L'API expose cinq routes en lecture seule. L'interface tient en quatre pages.
+L'API expose six routes en lecture seule. L'interface tient en quatre pages.
 
 | Méthode | Route | Rôle | Réponse principale |
 | --- | --- | --- | --- |
+| GET | `/health` | État du service | Statut et nombre de produits ; 503 si la base est indisponible |
 | GET | `/products/search?q=` | Autocomplétion nom ou marque, filtrable par univers (soins ou parfums) | 10 produits max : id, nom, marque |
 | GET | `/products/{id}` | Fiche produit | INCI ou notes normalisés, liens, score qualité |
 | GET | `/products/{id}/dupes?limit=5` | Produits proches | Liste triée : score, composantes J/A/F, ingrédients communs |
 | POST | `/compare/inci` | Comparer une liste INCI collée (soins uniquement) | Tokens reconnus ou non + top 5 |
 | GET | `/meta/quality` | Indicateurs de qualité | Dernière valeur et historique par règle |
 
+> **Périmètre de l'étape 1c.** Routes livrées : `/health`, `/products/search`, `/products/{id}` et `/products/{id}/dupes`, sur les soins visage seulement (pas de filtre par univers). `/dupes` renvoie le score de 0 à 100 (J avec poids de rareté seul ; les composantes A et F arrivent en phase 3), une étiquette de ressemblance et les ingrédients communs les plus lourds, tous calculés dans dbt. `/compare/inci` et `/meta/quality` sont reportées. L'API lit le fichier DuckDB en lecture seule, une connexion par requête ; documentation OpenAPI sur `/docs` (`make api`).
+
 **Pages.**
 
 1. Accueil : choix de l'univers (soins ou parfums), barre de recherche, zone « coller une liste INCI » côté soins, une phrase sur la méthode.
-2. Résultats : cartes des 5 dupes, lien vers chaque produit, badge de fiabilité.
+2. Résultats : cartes des 5 dupes avec l'étiquette de ressemblance et les ingrédients communs principaux (pas de score chiffré), lien vers chaque produit, badge de fiabilité.
 3. Comparaison : deux colonnes INCI et jauges J/A/F pour un soin ; deux pyramides olfactives côte à côte pour un parfum, notes communes surlignées.
 4. Méthode et qualité : explication du score, indicateurs, lien vers la doc dbt et le dépôt GitHub.
 
@@ -113,7 +116,7 @@ Chaque couche a ses tests, et la CI bloque toute fusion si l'un d'eux échoue.
 | Parité SQL / Python | pytest | Le score SQL (batch) et le score Python (à la demande) donnent le même résultat | Écart < 0,01 sur 50 paires fixes |
 | Qualité du résultat | modèle dbt d'évaluation | Rappel@5 sur les paires de référence | ≥ 75 % |
 | API | pytest + httpx | Codes retour, schémas de réponse | 404 sur un produit inconnu |
-| Front | Vitest + Testing Library | Rendu des composants clés | Carte résultat affiche le score |
+| Front | Vitest + Testing Library | Rendu des composants clés | Carte résultat affiche l'étiquette et les ingrédients communs, pas de score chiffré |
 
 **Règle de travail.** Tout bug corrigé ajoute d'abord un test qui le reproduit.
 

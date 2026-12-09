@@ -10,11 +10,17 @@ dependencies = [
     # compatible dbt ranges, so dbt upgrades are deliberate.
     "dbt-core>=1.12,<1.13",
     "dbt-duckdb>=1.11",
+    # Declared explicitly: the API imports duckdb directly (it was only pulled in by
+    # dbt-duckdb). Same version as the one already locked.
+    "duckdb>=2.0.0",
+    "fastapi>=0.166.0",
     "polars>=2.1.0",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.4",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -62,4 +68,9 @@ exclude = [
 testpaths = ["tests"]
 # Repository root on sys.path so tests import `ingestion` without packaging the project.
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+# Integration tests need a database built by dbt: excluded here, run by
+# `make test-integration` (which passes -m integration, the last -m wins).
+addopts = "-ra --strict-markers -m 'not integration'"
+markers = [
+    "integration: needs a DuckDB file built by `make build` (DUPE_FINDER_DB_PATH)",
+]
