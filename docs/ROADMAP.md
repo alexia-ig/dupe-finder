@@ -31,7 +31,7 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 - [ ] Ajouter Polars aux dépendances
 - [ ] Export Open Beauty Facts téléchargé dans `data/raw/source/`, avec ses métadonnées (URL, date, taille, SHA-256)
-- [ ] Règle de filtre « soins visage » validée sur les effectifs réels
+- [ ] Règle de filtre « soins visage » validée sur les effectifs réels : R1, balises visage explicites ([ADR 0002](adr/0002-regle-filtre-soins-visage.md))
 - [ ] `data/raw/obf_face_care.parquet` : produits avec une liste d'ingrédients non vide, colonnes retenues
 - [ ] Audit chiffré : [AUDIT_OBF.md](AUDIT_OBF.md)
 - [ ] Fixture CI de 200 produits, tirage déterministe : `tests/fixtures/obf_face_care_sample.parquet`
@@ -74,6 +74,11 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] PubChem et Wikidata
 - [ ] Module de rapprochement assisté et son jeu d'évaluation
 - [ ] `dim_ingredient` complet
+- [ ] **Classification par nom** des produits sans catégorie ou à catégories génériques (règles R3/R4 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md)) :
+  - [ ] colonne `category_source` (`category` ou `name`) pour tracer l'origine de la classification ;
+  - [ ] revue manuelle d'un échantillon pour mesurer la précision avant d'adopter la règle ;
+  - [ ] objectif : 1 500 soins visage ou plus.
+- [ ] Réévaluer l'exclusion des produits « visage et corps » (ADR 0002)
 - [ ] Règles de qualité de [DATA_MODEL.md](DATA_MODEL.md) en tests dbt
 - [ ] **Décider** le nom et la forme de `mart_data_quality` (préfixe hors convention, table dbt ou artefact d'exécution)
 - **Sortie :** taux de reconnaissance ≥ 90 % sur l'échantillon, tests dbt au vert.
