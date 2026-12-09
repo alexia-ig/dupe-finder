@@ -174,6 +174,10 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - **V2 :** affichage des prix (Open Prices et saisie datée, derrière un connecteur de prix générique), signalements, recherche de parfums par notes, solaires et autres catégories, embeddings comparés au score de base, variante Snowflake.
 - **V3 :** scan de code-barres, OCR d'étiquette.
 
+## Dette technique
+
+- [ ] **Avertissement Starlette sur `TestClient`** (relevé à l'étape 1c, Starlette 1.10.0 via FastAPI 0.166.0, httpx 0.29.0). Les tests de l'API affichent : `` StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead. `` Décision : ne rien ajouter et ne pas filtrer l'avertissement ; à traiter quand FastAPI documentera la migration.
+
 ## Risques et parades
 
 Les deux risques principaux sont la qualité des données OBF et la rareté des données ouvertes sur les parfums. Le premier se vérifie dès l'étape 1a (audit OBF), le second au début de la phase 4.

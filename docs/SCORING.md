@@ -78,7 +78,7 @@ Les coefficients sont des hypothèses de départ, à ajuster sur le jeu de 20 pa
 - **Pour l'étape 1d** : **392 produits sur 906 (43 %) n'ont aucun voisin étiqueté** dans leur top 5 (dont 14 sans aucun voisin). La part varie beaucoup selon la sous-catégorie : nettoyant 26 %, crème hydratante 44 %, masque 44 %, sérum 49 %, tonique 59 %, `face_other` 78 %, contour des yeux 86 %. L'interface devra dire clairement quand aucun produit vraiment proche n'existe.
 - Seuils **provisoires**, à caler à l'étape 1d en regardant les résultats dans l'interface.
 
-**Explicabilité.** L'API renvoie, pour chaque résultat, les trois composantes, la liste des ingrédients communs classés par contribution, et ceux propres à chaque produit. L'interface traduit cela en phrases : « mêmes 3 actifs principaux, 78 % de la formule en commun ».
+**Explicabilité.** L'API renvoie, pour chaque résultat, l'étiquette, le nombre d'ingrédients communs et les plus lourds d'entre eux, classés par contribution (à terme aussi les trois composantes et les ingrédients propres à chaque produit). L'explication s'appuie sur l'étiquette et sur ces ingrédients partagés, jamais sur un pourcentage : « Assez proche : 12 ingrédients en commun, dont les principaux : myristic acid, lauric acid, potassium hydroxide ». Le score de 0 à 100 ne se lit pas comme une part de la formule (voir « Score affiché et étiquettes »).
 
 **Évaluation.** Rappel@5 sur les paires de référence, suivi dans un modèle dbt dédié pour voir l'effet de chaque changement de réglage.
 
