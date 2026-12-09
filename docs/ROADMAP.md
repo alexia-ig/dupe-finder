@@ -63,6 +63,14 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 > - **Même produit sous deux noms** : deux produits de la même marque avec J = 1 ne sont pas proposés comme voisins (très probablement le même produit traduit, par exemple CeraVe « Hydraterende Reinigingscrème » et « Hydrating Facial Cleanser »).
 > - **Produits pour ongles** : exclus par la règle R1.1 (amendement 1 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md)) : 22 dissolvants et 1 produit dépilatoire gardés à tort par l'exception « démaquillants ».
 
+### 1b+ — Pondération par rareté
+
+- [ ] Poids d'un ingrédient = poids de position × idf, avec idf = ln(N / nombre de produits qui contiennent l'ingrédient), N = produits retenus
+- [ ] J sans idf conservé dans une colonne à part, pour comparer
+- **Sortie :** les mêmes 5 exemples que l'étape 1b (un par sous-catégorie, meilleur voisin au J médian), présentés avant et après, et la distribution du J du meilleur voisin avant et après.
+
+> **Pourquoi.** À l'étape 1b, la ressemblance des sérums et des masques vient surtout de la base (eau, glycérine, propanediol), présente presque partout : l'idf réduit le poids de ces ingrédients communs. Étape validée séparément, après la fusion de 1b.
+
 ### 1c — API
 
 - [ ] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
