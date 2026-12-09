@@ -43,10 +43,22 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
 - [ ] Staging
 - [ ] Découpage des listes d'ingrédients en tokens ordonnés
-- [ ] Normalisation simple : correspondance exacte et petite table de synonymes
+- [ ] Normalisation simple : token nettoyé pris tel quel (`identity`) et petite table de synonymes
 - [ ] Score « formule partagée » seul (J, Jaccard pondéré)
 - [ ] Cible Makefile `build`
 - **Sortie :** top voisins calculé pour chaque produit, tests dbt au vert en `dev` et en `ci`.
+
+> **Décisions de l'étape 1b.** Principe : le plus simple qui reste juste, le reste est noté pour la phase 2.
+>
+> - **Filtres UV** : les 43 produits avec filtres UV sont gardés. Une colonne `contains_uv_filter` vaut vrai si la composition contient un filtre UV organique (seed `uv_filters`) **ou** si le nom du produit contient `spf`, `lsf` ou `fps` (mot entier). Un produit n'est comparé qu'aux produits de même valeur. Le dioxyde de titane et l'oxyde de zinc ne comptent pas (souvent opacifiants ou pigments).
+> - **Séparateurs autres que la virgule** : ces listes (61 dans l'audit) sont exclues avec un motif.
+> - **Barres obliques et parenthèses** : on garde le premier terme (`aqua/water/eau` → `aqua`, `aqua (water)` → `aqua`), sauf pour les noms officiels protégés (seed `protected_inci_names`, par exemple `caprylic/capric triglyceride`).
+> - **Listes invalides** : moins de 3 ingrédients après découpage, exclues avec un motif.
+> - **Doublons marque + nom** : on garde la fiche la plus récemment modifiée ; les autres sont tracées.
+> - **Toutes les exclusions** (séparateurs, listes invalides, doublons) sont regroupées dans un seul modèle, `int_products_excluded`, avec un motif par produit.
+> - **Bascule `dev` / `ci`** : le chemin du Parquet source est une variable dbt (`obf_face_care_path`) ; le Makefile la fait pointer vers la fixture quand `DBT_TARGET=ci`. La CI lance `make build DBT_TARGET=ci` après `make check`.
+> - **Méthode de rapprochement** : `identity` (le token nettoyé sert lui-même de nom maître) ou `synonym`. La méthode `exact` arrivera avec CosIng en phase 2, quand le rapprochement sera validé contre un référentiel.
+> - **Voisins** : top 20 par produit, même sous-catégorie et même `contains_uv_filter`, classés sur J seul.
 
 ### 1c — API
 
@@ -71,6 +83,10 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 - [ ] Rapprochement CosIng (nom INCI officiel, CAS, fonctions)
 - [ ] Table de synonymes complète, rapprochement flou
+- [ ] Méthode de rapprochement `exact` (validée contre CosIng), qui remplace `identity` de l'étape 1b
+- [ ] Seuil de reconnaissance des ingrédients par produit (mesurable avec CosIng)
+- [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
+- [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
 - [ ] PubChem et Wikidata
 - [ ] Module de rapprochement assisté et son jeu d'évaluation
 - [ ] `dim_ingredient` complet
