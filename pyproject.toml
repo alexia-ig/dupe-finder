@@ -68,4 +68,9 @@ exclude = [
 testpaths = ["tests"]
 # Repository root on sys.path so tests import `ingestion` without packaging the project.
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+# Integration tests need a database built by dbt: excluded here, run by
+# `make test-integration` (which passes -m integration, the last -m wins).
+addopts = "-ra --strict-markers -m 'not integration'"
+markers = [
+    "integration: needs a DuckDB file built by `make build` (DUPE_FINDER_DB_PATH)",
+]
