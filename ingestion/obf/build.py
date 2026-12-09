@@ -19,6 +19,7 @@ from typing import Any, Final
 
 import polars as pl
 
+from ingestion.io import write_json
 from ingestion.obf.download import FILENAME, metadata_path, sha256_of_file
 from ingestion.obf.filters import RULE_VERSION, filter_face_care
 from ingestion.paths import RAW_DIR, SOURCE_DIR
@@ -70,7 +71,7 @@ def build(source_dir: Path = SOURCE_DIR, raw_dir: Path = RAW_DIR) -> Path:
     dest = raw_dir / OUTPUT_NAME
     write_parquet_atomic(df, dest)
     lineage = build_lineage(source_meta, df, sha256_of_file(dest), datetime.now(UTC))
-    metadata_path(dest).write_text(json.dumps(lineage, indent=2) + "\n", encoding="utf-8")
+    write_json(metadata_path(dest), lineage)
     print(
         f"ok: {dest}\n  {df.height:,} face-care products (rule {RULE_VERSION}), "
         f"source commit {source_meta.get('repo_commit')}"

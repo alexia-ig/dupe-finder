@@ -18,6 +18,7 @@ from typing import Any, Final
 
 import polars as pl
 
+from ingestion.io import write_text_lf
 from ingestion.obf import hard_cases
 from ingestion.obf.build import OUTPUT_NAME
 from ingestion.obf.download import FILENAME, metadata_path
@@ -253,7 +254,7 @@ def run(source_dir: Path = SOURCE_DIR, raw_dir: Path = RAW_DIR) -> str:
     source_meta: dict[str, Any] = json.loads(metadata_path(source).read_text(encoding="utf-8"))
     audit = compute_audit(pl.scan_parquet(source), pl.read_parquet(face_path))
     report = render_markdown(audit, source_meta)
-    (raw_dir / REPORT_NAME).write_text(report, encoding="utf-8")
+    write_text_lf(raw_dir / REPORT_NAME, report)
     return report
 
 

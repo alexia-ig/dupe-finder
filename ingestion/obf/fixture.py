@@ -28,6 +28,7 @@ from typing import Any, Final
 
 import polars as pl
 
+from ingestion.io import write_json
 from ingestion.obf import hard_cases
 from ingestion.obf.build import OUTPUT_NAME, write_parquet_atomic
 from ingestion.obf.download import metadata_path, sha256_of_file
@@ -169,7 +170,7 @@ def run(
         raise RuntimeError(f"{dest} is larger than {MAX_FIXTURE_BYTES} bytes")
     source_meta = json.loads(metadata_path(raw_path).read_text(encoding="utf-8"))
     meta = build_fixture_metadata(sample, flagged_sample, source_meta, seed, sha256_of_file(dest))
-    metadata_path(dest).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    write_json(metadata_path(dest), meta)
     print(f"ok: {dest}\n  {sample.height} products, {dest.stat().st_size:,} bytes, seed {seed!r}")
     return dest
 

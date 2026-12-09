@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
 import re
 import sys
@@ -27,6 +26,7 @@ from http.client import HTTPMessage
 from pathlib import Path
 from typing import IO, Any, Final
 
+from ingestion.io import write_json
 from ingestion.paths import SOURCE_DIR
 
 HF_REPO: Final = "openfoodfacts/product-database"
@@ -208,7 +208,7 @@ def download(
     os.replace(part, dest)
 
     meta = build_metadata(revision, remote, sha256, datetime.now(UTC))
-    metadata_path(dest).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    write_json(metadata_path(dest), meta)
     print(f"ok: {dest}\n  sha256 {sha256} (matches published digest)")
     return dest
 
