@@ -27,3 +27,16 @@ models:
 seeds:
   dupe_finder:
     +quote_columns: false
+
+vars:
+  # Raw OBF face-care Parquet written by `make ingest`, path relative to transform/.
+  # The Makefile overrides it with the CI fixture when DBT_TARGET=ci (same source, same
+  # models, only the file changes).
+  obf_face_care_path: ../data/raw/obf_face_care.parquet
+  # A list with fewer ingredients than this after tokenization is excluded
+  # (int_products_excluded, reason too_few_ingredients).
+  min_ingredient_count: 3
+  # Scoring (docs/SCORING.md). Position weight w(p) = max(1 / sqrt(p), w_min).
+  w_min: 0.15
+  # Neighbours kept per product in fct_product_similarity.
+  top_k_neighbors: 20

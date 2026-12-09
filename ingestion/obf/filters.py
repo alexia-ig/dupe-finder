@@ -7,7 +7,9 @@ Rule R1 (explicit face-care category tags):
 - tags are normalized (lowercase, language prefix removed, spaces -> hyphens);
 - a product is kept if one tag names a face-care product type or face care in general,
 - unless one tag belongs to an excluded universe (makeup, suncare, lips, hair, body…),
-  makeup removers excepted (they are cleansers);
+  face and eye makeup removers excepted (they are cleansers);
+- nail products are always excluded (amendment of step 1b: nail polish removers were
+  kept through the remover exception);
 - and it has a non-empty ingredient list.
 """
 
@@ -17,7 +19,7 @@ from typing import Final
 
 import polars as pl
 
-RULE_VERSION: Final = "R1-2026-12-09"
+RULE_VERSION: Final = "R1.1-2026-12-09"
 
 # Sub-categories, checked in this order: the first match wins.
 SUBCATEGORY_PATTERNS: Final[tuple[tuple[str, str], ...]] = (
@@ -52,14 +54,19 @@ FACE_GENERIC_PATTERN: Final = (
 # Products tagged both face and body are excluded for now (re-evaluated in phase 2).
 EXCLUDED_PATTERN: Final = (
     r"makeup|make-up|maquillage|mascara|foundation|fond-de-teint|powder|poudre|blush"
-    r"|concealer|bb-cream|cc-cream|lipstick|lip-|levres|lèvres|nail|ongles"
+    r"|concealer|bb-cream|cc-cream|lipstick|lip-|levres|lèvres"
     r"|sun|solaire|spf|after-sun|tanning|bronz"
     r"|hair|cheveu|shampoo|shampooing|scalp|beard|barbe|shaving|rasage|after-shave|aftershave"
     r"|body|corps|hand|mains|foot|pieds|shower|douche|bath|bain|soap|savon|deodorant"
     r"|baby|bebe|bébé|child|enfant|tooth|dent|mouth|perfume|parfum|eau-de-|intimate|intime"
 )
-# A tag matching this is never an exclusion reason (makeup removers are cleansers).
-EXCLUSION_EXCEPTION_PATTERN: Final = r"remov|demaquill|démaquill"
+# A tag matching this is never an exclusion reason: face and eye makeup removers are
+# cleansers. Restricted to makeup removers (step 1b amendment): a bare "remov" also let
+# nail polish removers and hair removal products through.
+EXCLUSION_EXCEPTION_PATTERN: Final = r"make-?up-remov|demaquill|démaquill"
+# Nail products, excluded with no exception (nail polish removers are "removers").
+# "nail" only as a whole tag word, so that "snail-mucin" stays face care.
+NAIL_PATTERN: Final = r"(^|-)nails?($|-)|(^|-)ongles?($|-)|nagel|dissolvant"
 
 MAIN_LANG_KEY: Final = "main"
 
@@ -94,8 +101,11 @@ def _any_tag(tags: pl.Expr, pattern: str) -> pl.Expr:
 def _is_excluded(tags: pl.Expr) -> pl.Expr:
     return (
         tags.list.eval(
-            pl.element().str.contains(EXCLUDED_PATTERN)
-            & ~pl.element().str.contains(EXCLUSION_EXCEPTION_PATTERN)
+            (
+                pl.element().str.contains(EXCLUDED_PATTERN)
+                & ~pl.element().str.contains(EXCLUSION_EXCEPTION_PATTERN)
+            )
+            | pl.element().str.contains(NAIL_PATTERN)
         )
         .list.any()
         .fill_null(False)

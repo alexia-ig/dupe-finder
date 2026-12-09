@@ -1,0 +1,113 @@
+models:
+  - name: int_ingredients_tokenized
+    description: >
+      Ingredient lists split into ordered tokens, one row per product and position.
+      Rules (step 1b): lower case and no accents; split on commas and semicolons
+      (a comma between two digits is kept, as in `1,2-hexanediol`); bracketed and
+      parenthesized mentions, percentages and footnote marks removed; for
+      slash-separated tokens, first term kept (`aqua/water/eau` -> `aqua`) unless
+      the token is a protected INCI name. All products are tokenized, excluded ones
+      included, so that exclusions can be counted.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - code
+              - ingredient_position
+    columns:
+      - name: code
+        description: OBF barcode.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_obf__products')
+                field: code
+      - name: raw_token
+        description: Piece of the cleaned list before per-token rules (for audit).
+      - name: ingredient_token
+        description: Normalized token, used as the ingredient name in step 1b.
+        data_tests:
+          - not_null
+      - name: is_protected_name
+        description: True when the token is a protected slash name, kept whole.
+        data_tests:
+          - not_null
+      - name: ingredient_position
+        description: 1-based rank of the token in the list (empty tokens skipped).
+        data_tests:
+          - not_null
+
+  - name: int_products_excluded
+    description: >
+      Products kept out of the search, one row each with a single reason (first
+      rule that applies): `non_comma_separator` (fewer than 5 tokens and another
+      separator such as dashes, periods, bullets, line breaks or pipes),
+      `too_few_ingredients` (fewer than `min_ingredient_count` tokens),
+      `duplicate_brand_name` (same brand and normalized name as a more recently
+      modified product, among usable lists only).
+    columns:
+      - name: code
+        description: OBF barcode of the excluded product.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_obf__products')
+                field: code
+      - name: exclusion_reason
+        description: Why the product is excluded.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - non_comma_separator
+                  - too_few_ingredients
+                  - duplicate_brand_name
+      - name: exclusion_detail
+        description: >
+          Context for the reason: `ingredient_count=<n>` for list rules,
+          `kept_code=<code>` (the product kept) for duplicates.
+        data_tests:
+          - not_null
+
+  - name: int_ingredients_matched
+    description: >
+      Each token mapped to a master ingredient name. Step 1b methods:
+      `synonym` (token found in the synonym seed) or `identity` (the cleaned token
+      is its own master name, not validated against any reference). Method `exact`
+      (validated against CosIng) replaces `identity` in phase 2.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - code
+              - ingredient_position
+    columns:
+      - name: code
+        description: OBF barcode.
+        data_tests:
+          - not_null
+      - name: ingredient_position
+        description: 1-based rank of the token in the list.
+        data_tests:
+          - not_null
+      - name: ingredient_token
+        description: Normalized token (int_ingredients_tokenized).
+        data_tests:
+          - not_null
+      - name: ingredient_name
+        description: Master ingredient name.
+        data_tests:
+          - not_null
+      - name: match_method
+        description: How the token was mapped.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - identity
+                  - synonym

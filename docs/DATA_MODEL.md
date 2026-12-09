@@ -10,9 +10,10 @@ Le modèle suit les trois couches dbt classiques. La table centrale est `fct_pro
 | --- | --- | --- | --- |
 | staging | `stg_obf__products` | 1 produit OBF | Renommage, typage, filtre soins visage, catégorie normalisée |
 | staging | `stg_cosing__ingredients` | 1 ingrédient CosIng | Nom INCI, CAS, fonctions |
-| staging | `stg_seeds__links`, `stg_seeds__actives`, `stg_seeds__synonyms` | 1 ligne de seed | Données saisies à la main |
+| staging | `stg_seeds__links`, `stg_seeds__actives`, `stg_seeds__synonyms`, `stg_seeds__uv_filters`, `stg_seeds__protected_inci_names` | 1 ligne de seed | Données saisies à la main |
 | intermediate | `int_ingredients_tokenized` | 1 produit × position | Découpage du texte brut en tokens ordonnés |
 | intermediate | `int_ingredients_matched` | 1 token | Rapprochement token → ingrédient maître, méthode et confiance |
+| intermediate | `int_products_excluded` | 1 produit écarté | Produits exclus de la recherche et leur motif (séparateurs, liste invalide, doublon marque + nom) |
 | marts | `dim_ingredient` | 1 ingrédient maître | Référentiel : nom canonique, synonymes, fonctions, flag actif |
 | marts | `dim_product` | 1 produit | Nom, marque, catégorie, liens (OBF, marque), score qualité |
 | marts | `fct_product_ingredient` | 1 produit × ingrédient | Position, poids calculé |
@@ -52,6 +53,8 @@ La normalisation est le cœur technique du projet et sa meilleure vitrine gouver
 6. Sinon : token « non reconnu », conservé et listé dans un rapport de révision.
 
 Chaque rapprochement stocke sa méthode (`exact`, `synonym`, `fuzzy`, `unmatched`) et sa confiance. C'est ce qui rend le lignage auditable.
+
+> **Étape 1b (sans CosIng).** Les méthodes sont `identity` (le token nettoyé sert lui-même de nom maître, sans validation contre un référentiel) et `synonym`. La méthode `exact` remplace `identity` en phase 2, avec CosIng. Voir [ROADMAP.md](ROADMAP.md).
 
 **Règles de qualité et seuils.**
 

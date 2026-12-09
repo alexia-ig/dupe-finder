@@ -69,3 +69,22 @@ Mots-clés multilingues dans le nom du produit (« serum », « face wash », «
 - Le contour des yeux (23 produits) est une sous-catégorie très mince : peu de voisins possibles pour la comparaison « dans la même catégorie ».
 - La règle vit dans `ingestion/obf/filters.py`, versionnée (`RULE_VERSION`) et tracée dans les métadonnées de lignage de `data/raw/obf_face_care.parquet`. Toute évolution de la règle passe par un nouvel ADR ou une mise à jour de celui-ci.
 - Ce qui ferait revoir la décision : une précision mesurée suffisante de la classification par nom en phase 2, ou un volume jugé insuffisant pour évaluer le score (Rappel@5 sur les paires de référence).
+
+## Amendement 1 — 2026-12-09 : produits pour ongles (règle R1.1)
+
+- **Auteur :** Alexia Igué (décision). Constat et chiffres établis avec Claude Code à l'étape 1b.
+
+**Contexte.** À l'étape 1b, le calcul des voisins a fait apparaître des dissolvants pour vernis à ongles parmi les nettoyants visage (« Dissolvant pour les ongles » Leader Price et « Dissolvant » Casino, J = 1 entre eux). Cause : l'exception de la règle R1, prévue pour garder les démaquillants (`remov`, `demaquill`), annulait aussi l'exclusion « ongles » pour la balise `nail-polish-remover`, et l'exclusion « cheveux » pour `hair-removal`. Par ailleurs, le motif `nail` excluait aussi toute balise contenant `snail` (bave d'escargot), sans effet sur l'export analysé.
+
+**Décision.** Les produits pour ongles sont exclus.
+
+- L'exception est restreinte aux démaquillants du visage et des yeux : `make-up-remov` / `makeup-remov`, `demaquill`, `démaquill`.
+- Les produits pour ongles sont exclus sans exception (balises `nail`, `ongle`, `nagel`, `dissolvant`), `nail` seulement comme mot entier de la balise, pour garder `snail-…`.
+- Version de la règle : `R1.1-2026-12-09` (`RULE_VERSION`, tracée dans les métadonnées de lignage).
+
+**Produits concernés.** 23 produits sortent, aucun n'entre :
+
+- 22 dissolvants pour vernis à ongles (balise `nail-polish-remover`), tous classés nettoyants ;
+- 1 masque dépilatoire pour les jambes (balise `hair-removal`), classé masque.
+
+**Conséquences.** Le volume passe de 1 028 à **1 005 soins visage** : crème hydratante 346, nettoyant 261, masque ou exfoliant 144, sérum 111, tonique 73, `face_other` 47, contour des yeux 23. La fixture CI de 200 produits est retirée avec la même graine (3 dissolvants y figuraient). Les chiffres de [AUDIT_OBF.md](../AUDIT_OBF.md) restent ceux de la règle R1 d'origine.

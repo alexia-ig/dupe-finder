@@ -2,6 +2,8 @@
 
 > Étape 1a de la phase 1. Chiffres réels, calculés par `make audit` sur l'export épinglé ci-dessous. Rapport brut régénérable : `data/raw/obf_face_care.audit.md` (non versionné).
 
+> **Amendement (2026-12-09, étape 1b).** Ces chiffres portent sur la règle R1 d'origine (1 028 produits). La règle R1.1 exclut en plus 22 dissolvants pour ongles et 1 produit dépilatoire, soit **1 005 produits** : voir l'amendement 1 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md). Le rapport brut régénéré par `make audit` donne les chiffres de la règle en vigueur.
+
 ## 1. Source
 
 | Élément | Valeur |

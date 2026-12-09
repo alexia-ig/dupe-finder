@@ -40,13 +40,36 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1b — dbt minimal
 
-- [ ] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
-- [ ] Staging
-- [ ] Découpage des listes d'ingrédients en tokens ordonnés
-- [ ] Normalisation simple : correspondance exacte et petite table de synonymes
-- [ ] Score « formule partagée » seul (J, Jaccard pondéré)
-- [ ] Cible Makefile `build`
+- [x] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
+- [x] Staging
+- [x] Découpage des listes d'ingrédients en tokens ordonnés
+- [x] Normalisation simple : token nettoyé pris tel quel (`identity`) et petite table de synonymes
+- [x] Score « formule partagée » seul (J, Jaccard pondéré)
+- [x] Cible Makefile `build`
 - **Sortie :** top voisins calculé pour chaque produit, tests dbt au vert en `dev` et en `ci`.
+  - Bilan (`dev`, export `ff6f2aa`, règle R1.1) : 906 produits retenus sur 1 005, 99 exclus avec leur motif ; 892 ont au moins un voisin. Les 14 autres ne partagent aucun ingrédient avec un produit de leur groupe (sous-catégorie × filtre UV), souvent des groupes de 1 ou 2 produits.
+
+> **Décisions de l'étape 1b.** Principe : le plus simple qui reste juste, le reste est noté pour la phase 2.
+>
+> - **Filtres UV** : les 43 produits avec filtres UV sont gardés. Une colonne `contains_uv_filter` vaut vrai si la composition contient un filtre UV organique (seed `uv_filters`) **ou** si le nom du produit contient `spf`, `lsf` ou `fps` (mot entier). Un produit n'est comparé qu'aux produits de même valeur. Le dioxyde de titane et l'oxyde de zinc ne comptent pas (souvent opacifiants ou pigments).
+> - **Séparateurs autres que la virgule** : ces listes (61 dans l'audit) sont exclues avec un motif.
+> - **Barres obliques et parenthèses** : on garde le premier terme (`aqua/water/eau` → `aqua`, `aqua (water)` → `aqua`), sauf pour les noms officiels protégés (seed `protected_inci_names`, par exemple `caprylic/capric triglyceride`).
+> - **Listes invalides** : moins de 3 ingrédients après découpage, exclues avec un motif.
+> - **Doublons marque + nom** : on garde la fiche la plus récemment modifiée ; les autres sont tracées.
+> - **Toutes les exclusions** (séparateurs, listes invalides, doublons) sont regroupées dans un seul modèle, `int_products_excluded`, avec un motif par produit.
+> - **Bascule `dev` / `ci`** : le chemin du Parquet source est une variable dbt (`obf_face_care_path`) ; le Makefile la fait pointer vers la fixture quand `DBT_TARGET=ci`. La CI lance `make build DBT_TARGET=ci` après `make check`.
+> - **Méthode de rapprochement** : `identity` (le token nettoyé sert lui-même de nom maître) ou `synonym`. La méthode `exact` arrivera avec CosIng en phase 2, quand le rapprochement sera validé contre un référentiel.
+> - **Voisins** : top 20 par produit, même sous-catégorie et même `contains_uv_filter`, classés sur J seul.
+> - **Même produit sous deux noms** : deux produits de la même marque avec J = 1 ne sont pas proposés comme voisins (très probablement le même produit traduit, par exemple CeraVe « Hydraterende Reinigingscrème » et « Hydrating Facial Cleanser »).
+> - **Produits pour ongles** : exclus par la règle R1.1 (amendement 1 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md)) : 22 dissolvants et 1 produit dépilatoire gardés à tort par l'exception « démaquillants ».
+
+### 1b+ — Pondération par rareté
+
+- [ ] Poids d'un ingrédient = poids de position × idf, avec idf = ln(N / nombre de produits qui contiennent l'ingrédient), N = produits retenus
+- [ ] J sans idf conservé dans une colonne à part, pour comparer
+- **Sortie :** les mêmes 5 exemples que l'étape 1b (un par sous-catégorie, meilleur voisin au J médian), présentés avant et après, et la distribution du J du meilleur voisin avant et après.
+
+> **Pourquoi.** À l'étape 1b, la ressemblance des sérums et des masques vient surtout de la base (eau, glycérine, propanediol), présente presque partout : l'idf réduit le poids de ces ingrédients communs. Étape validée séparément, après la fusion de 1b.
 
 ### 1c — API
 
@@ -71,6 +94,15 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 - [ ] Rapprochement CosIng (nom INCI officiel, CAS, fonctions)
 - [ ] Table de synonymes complète, rapprochement flou
+- [ ] Méthode de rapprochement `exact` (validée contre CosIng), qui remplace `identity` de l'étape 1b
+- [ ] Seuil de reconnaissance des ingrédients par produit (mesurable avec CosIng)
+- [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
+- [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
+- [ ] Dédoublonnage multilingue complet : un même produit vendu sous des noms traduits (à l'étape 1b, seule la règle « même marque et J = 1 » l'écarte des voisins)
+- [ ] Rapprochements laissés de côté à l'étape 1b, à trancher avec CosIng :
+  - [ ] `vitamin e` (8 produits) et `vitamina e` (2) : `tocopherol` ou `tocopheryl acetate` ?
+  - [ ] `ci 77891` (36) et `titanium dioxide` (33) : même molécule, fonctions différentes (pigment ou filtre UV) ;
+  - [ ] `butyrospermum parkii` seul (13) : écrit « Butyrospermum Parkii (Shea Butter) » ou sans précision, beurre ou extrait selon le produit.
 - [ ] PubChem et Wikidata
 - [ ] Module de rapprochement assisté et son jeu d'évaluation
 - [ ] `dim_ingredient` complet

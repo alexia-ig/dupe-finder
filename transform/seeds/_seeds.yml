@@ -1,0 +1,68 @@
+seeds:
+  - name: uv_filters
+    description: >
+      Organic UV filters (EU INCI names and their US names), entered by hand. Used to
+      flag face-care products with sun protection (`contains_uv_filter`). Titanium
+      dioxide and zinc oxide are left out on purpose: in face creams they are often
+      opacifiers or pigments (CI 77891), not sun filters.
+    columns:
+      - name: uv_filter_name
+        description: Name as it appears in ingredient lists (lower case).
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: EU INCI name of the filter.
+        data_tests:
+          - not_null
+
+  - name: protected_inci_names
+    description: >
+      Official INCI names that contain a slash (`caprylic/capric triglyceride`,
+      copolymers…). The tokenizer keeps them whole instead of keeping the first term
+      of a slash-separated token. Drawn from the most frequent slash tokens of the
+      OBF face-care extraction.
+    columns:
+      - name: inci_name
+        description: Protected INCI name (lower case, no space around slashes).
+        data_tests:
+          - not_null
+          - unique
+
+  - name: synonyms
+    description: >
+      Hand-validated synonyms (step 1b): translations, spellings, US and common
+      names mapped to one master ingredient name. Drawn from the most frequent
+      variants of the OBF face-care extraction. Ingredients that look alike but
+      differ (squalane / squalene, alcohol / alcohol denat…) are deliberately absent.
+    config:
+      column_types:
+        synonym: varchar
+        inci_name: varchar
+        reason: varchar
+    columns:
+      - name: synonym
+        description: Variant as found in ingredient lists (lower case).
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: Master ingredient name.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Kind of variant.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - chemical_name
+                  - common_name
+                  - pharmacopoeia_name
+                  - short_name
+                  - spelling
+                  - translation
+                  - typo
+                  - us_name
+                  - variant

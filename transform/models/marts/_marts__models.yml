@@ -1,0 +1,197 @@
+models:
+  - name: dim_product
+    description: >
+      Searchable face-care products: every staged product not listed in
+      `int_products_excluded`. Read by the API.
+    columns:
+      - name: product_key
+        description: Surrogate key (hash of the barcode).
+        data_tests:
+          - not_null
+          - unique
+      - name: code
+        description: OBF barcode.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: Product name as entered in OBF.
+      - name: brands
+        description: Brand(s) as entered in OBF.
+      - name: brand_key
+        description: Brand, lower case, whitespace collapsed ('' if missing).
+      - name: face_care_subcategory
+        description: Face-care sub-category (rule R1). Similarity stays within it.
+        data_tests:
+          - not_null
+      - name: quantity
+        description: Free-text quantity.
+      - name: ingredients_lang
+        description: Language of the ingredient list.
+      - name: last_modified_at
+        description: Last modification of the OBF record (UTC).
+      - name: ingredient_count
+        description: Number of distinct master ingredients.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 3
+      - name: has_uv_filter_ingredient
+        description: At least one organic UV filter of the `uv_filters` seed in the list.
+        data_tests:
+          - not_null
+      - name: has_spf_in_name
+        description: >
+          The name contains spf, lsf or fps as a whole word, digits allowed right
+          after (`SPF30`).
+        data_tests:
+          - not_null
+      - name: contains_uv_filter
+        description: >
+          UV filter by composition or by name. A product is only compared with
+          products of the same value.
+        data_tests:
+          - not_null
+      - name: obf_url
+        description: Product page on Open Beauty Facts.
+        data_tests:
+          - not_null
+
+  - name: dim_ingredient
+    description: >
+      Master ingredients found in searchable products. Step 1b: names come from
+      the cleaned tokens and the synonym seed, without CosIng validation.
+    columns:
+      - name: ingredient_key
+        description: Surrogate key (hash of the master name).
+        data_tests:
+          - not_null
+          - unique
+      - name: ingredient_name
+        description: Master ingredient name.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_count
+        description: Number of searchable products containing the ingredient.
+        data_tests:
+          - not_null
+      - name: has_synonym_match
+        description: At least one occurrence was mapped through a synonym.
+        data_tests:
+          - not_null
+
+  - name: fct_product_ingredient
+    description: >
+      One row per searchable product and master ingredient, with its position
+      and position weight w(p) = max(1 / sqrt(p), w_min) (docs/SCORING.md).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_key
+              - ingredient_key
+    columns:
+      - name: product_key
+        description: Product (dim_product).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: ingredient_key
+        description: Ingredient (dim_ingredient).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_ingredient')
+                field: ingredient_key
+      - name: code
+        description: OBF barcode.
+      - name: ingredient_name
+        description: Master ingredient name.
+      - name: ingredient_position
+        description: First position of the ingredient in the list.
+        data_tests:
+          - not_null
+      - name: match_method
+        description: Method of the first occurrence (identity or synonym).
+      - name: ingredient_weight
+        description: Position weight, between w_min and 1.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: "{{ var('w_min') }}"
+                max_value: 1
+
+  - name: fct_product_similarity
+    description: >
+      Top `top_k_neighbors` neighbours of each product, within the same
+      sub-category and the same `contains_uv_filter`, ranked on J (weighted
+      Jaccard on all ingredients). Step 1b: J only; the full score (A, F, cap at
+      40) comes later. A product without any shared ingredient in its group has no
+      row. Same brand with J = 1 is not a neighbour (most likely the same product
+      under a translated name).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_key
+              - neighbor_product_key
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - product_key
+              - neighbor_rank
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "product_key <> neighbor_product_key"
+    columns:
+      - name: product_key
+        description: Reference product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: neighbor_product_key
+        description: Neighbour product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: code
+        description: Barcode of the reference product.
+      - name: neighbor_code
+        description: Barcode of the neighbour.
+      - name: neighbor_rank
+        description: 1 = closest neighbour.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+                max_value: "{{ var('top_k_neighbors') }}"
+      - name: similarity_j
+        description: Weighted Jaccard J, in ]0, 1].
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1
+                strictly: false
+      - name: shared_ingredient_count
+        description: Number of shared master ingredients (at least 1).
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1

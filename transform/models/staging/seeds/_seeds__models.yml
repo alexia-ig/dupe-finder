@@ -1,0 +1,39 @@
+models:
+  - name: stg_seeds__uv_filters
+    description: UV filter names from the `uv_filters` seed, trimmed and lower case.
+    columns:
+      - name: uv_filter_name
+        description: Name as it appears in ingredient lists.
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: EU INCI name of the filter.
+        data_tests:
+          - not_null
+
+  - name: stg_seeds__protected_inci_names
+    description: Protected slash names from the `protected_inci_names` seed.
+    columns:
+      - name: inci_name
+        description: Protected INCI name.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_seeds__synonyms
+    description: Synonyms from the `synonyms` seed, trimmed and lower case.
+    columns:
+      - name: synonym_name
+        description: Variant found in ingredient lists (seed column `synonym`).
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: Master ingredient name the variant maps to.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Kind of variant (translation, spelling, us_name…).
+        data_tests:
+          - not_null

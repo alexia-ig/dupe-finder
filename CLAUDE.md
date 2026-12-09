@@ -34,6 +34,8 @@ make ingest      # télécharge l'export OBF (version OBF_REVISION, épinglée),
                  # construit data/raw/obf_face_care.parquet (règle R1)
 make audit       # indicateurs de l'extraction -> data/raw/obf_face_care.audit.md
 make fixture     # tire la fixture CI de 200 produits -> tests/fixtures/ (déterministe)
+make build       # dbt build (seeds, modèles, tests) sur DBT_TARGET ; en dev, après make ingest
+                 # (en ci, lit la fixture tests/fixtures/ via la variable dbt obf_face_care_path)
 ```
 
 dbt se lance **depuis `transform/`** (chemins DuckDB relatifs), cible choisie par `DBT_TARGET` (`dev` par défaut, `ci`, `prod`) :
@@ -43,7 +45,7 @@ cd transform && uv run dbt <commande> --profiles-dir .
 make check DBT_TARGET=ci
 ```
 
-À venir (cibles Makefile à créer dans les phases concernées) : `make build` (`dbt build`, étape 1b), `make demo` (API + front, étape 1d).
+À venir (cible Makefile à créer dans la phase concernée) : `make demo` (API + front, étape 1d).
 
 Hors `make`, lancer les scripts Python qui accèdent au réseau avec `env -u SSLKEYLOGFILE` (voir README, « Dépannage »).
 
