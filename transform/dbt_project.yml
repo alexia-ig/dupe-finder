@@ -33,3 +33,6 @@ vars:
   # The Makefile overrides it with the CI fixture when DBT_TARGET=ci (same source, same
   # models, only the file changes).
   obf_face_care_path: ../data/raw/obf_face_care.parquet
+  # A list with fewer ingredients than this after tokenization is excluded
+  # (int_products_excluded, reason too_few_ingredients).
+  min_ingredient_count: 3
