@@ -24,7 +24,7 @@ DBT_FLAGS := --profiles-dir .
 # Latest version: `make ingest OBF_REVISION=main`.
 OBF_REVISION ?= ff6f2aa58d6a7b440200775d53ded8c931249ff8
 
-.PHONY: help setup lint format test dbt-deps dbt-debug check clean ingest audit
+.PHONY: help setup lint format test dbt-deps dbt-debug check clean ingest audit fixture
 
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -61,6 +61,9 @@ ingest: ## Download OBF export (OBF_REVISION), verify it, build data/raw/obf_fac
 
 audit: ## Audit the face-care extraction (writes data/raw/obf_face_care.audit.md)
 	uv run python -m ingestion.obf.audit
+
+fixture: ## Draw the 200-product CI fixture (deterministic) into tests/fixtures/
+	uv run python -m ingestion.obf.fixture
 
 clean: ## Remove caches and dbt build artefacts (keeps data/)
 	rm -rf .ruff_cache .mypy_cache .pytest_cache transform/target transform/logs

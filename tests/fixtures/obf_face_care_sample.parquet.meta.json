@@ -1,0 +1,43 @@
+{
+  "fixture": "obf_face_care_sample.parquet",
+  "row_count": 200,
+  "seed": "dupe-finder-ci-v1",
+  "sha256": "baf930a6c6404a5681e0a132781f295c3785957e4710d77107e87b7ecba592ba",
+  "rule_version": "R1-2026-12-09",
+  "license": "ODbL-1.0",
+  "attribution": "Open Beauty Facts contributors",
+  "subcategories": {
+    "cleanser": 51,
+    "eye_care": 8,
+    "face_other": 12,
+    "mask_exfoliant": 28,
+    "moisturizer": 62,
+    "serum": 23,
+    "toner": 16
+  },
+  "hard_cases": {
+    "hc_parentheses": 91,
+    "hc_slash": 109,
+    "hc_brackets": 5,
+    "hc_prefix": 3,
+    "hc_percent": 10,
+    "hc_asterisk": 20,
+    "hc_may_contain": 3,
+    "hc_non_latin": 4,
+    "hc_multilingual": 19,
+    "hc_typo": 11,
+    "hc_any": 151
+  },
+  "drawn_from": {
+    "file": "obf_face_care.parquet",
+    "sha256": "5922c108720c7be26c286b45b3ce17a95bc98307c4593fe2c08be234954661b9",
+    "source": {
+      "file": "beauty.parquet",
+      "repo_commit": "ff6f2aa58d6a7b440200775d53ded8c931249ff8",
+      "download_url": "https://huggingface.co/datasets/openfoodfacts/product-database/resolve/ff6f2aa58d6a7b440200775d53ded8c931249ff8/beauty.parquet?download=true",
+      "sha256": "d1bacef18cf9163c5d74b0ae0a12e8f33c9b332b047233cc1ea8feaa02f5770a",
+      "license": "ODbL-1.0",
+      "source_page": "https://world.openbeautyfacts.org/data"
+    }
+  }
+}
