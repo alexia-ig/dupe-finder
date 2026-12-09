@@ -62,9 +62,9 @@ Les coefficients sont des hypothèses de départ, à ajuster sur le jeu de 20 pa
 - Les produits de fiabilité faible ([DATA_MODEL.md](DATA_MODEL.md)) sont affichés avec un badge, jamais masqués sans le dire.
 - Même marque et même nom normalisé : exclu des résultats (c'est le même produit).
 
-**Score affiché et étiquettes (étape 1c, provisoires).**
+**Score et étiquettes (étape 1c, provisoires).**
 
-- **Score de 0 à 100** = arrondi de 100 × J avec poids de rareté (`similarity_score`). En attendant A et F (phase 3), il ne contient que J. **Ce n'est pas un pourcentage de ressemblance** et il ne doit pas être affiché comme tel : un score de 50 ne veut pas dire « 50 % de la formule en commun ». L'interface affiche l'étiquette.
+- **Score de 0 à 100** = arrondi de 100 × J avec poids de rareté (`similarity_score`). En attendant A et F (phase 3), il ne contient que J. **Ce n'est pas un pourcentage de ressemblance** : un score de 50 ne veut pas dire « 50 % de la formule en commun ». Il sert au tri et reste exposé par l'API pour la transparence technique, mais **l'interface ne l'affiche pas** ([PRD.md](PRD.md)) : elle montre l'étiquette et les ingrédients communs principaux.
 - **Étiquettes**, calculées dans dbt sur `similarity_j_idf`, seuils en variables :
 
   | Étiquette | Code | Seuil (`vars`) |
@@ -78,7 +78,7 @@ Les coefficients sont des hypothèses de départ, à ajuster sur le jeu de 20 pa
 - **Pour l'étape 1d** : **392 produits sur 906 (43 %) n'ont aucun voisin étiqueté** dans leur top 5 (dont 14 sans aucun voisin). La part varie beaucoup selon la sous-catégorie : nettoyant 26 %, crème hydratante 44 %, masque 44 %, sérum 49 %, tonique 59 %, `face_other` 78 %, contour des yeux 86 %. L'interface devra dire clairement quand aucun produit vraiment proche n'existe.
 - Seuils **provisoires**, à caler à l'étape 1d en regardant les résultats dans l'interface.
 
-**Explicabilité.** L'API renvoie, pour chaque résultat, l'étiquette, le nombre d'ingrédients communs et les plus lourds d'entre eux, classés par contribution (à terme aussi les trois composantes et les ingrédients propres à chaque produit). L'explication s'appuie sur l'étiquette et sur ces ingrédients partagés, jamais sur un pourcentage : « Assez proche : 12 ingrédients en commun, dont les principaux : myristic acid, lauric acid, potassium hydroxide ». Le score de 0 à 100 ne se lit pas comme une part de la formule (voir « Score affiché et étiquettes »).
+**Explicabilité.** L'API renvoie, pour chaque résultat, l'étiquette, le nombre d'ingrédients communs et les plus lourds d'entre eux, classés par contribution (à terme aussi les trois composantes et les ingrédients propres à chaque produit). L'explication s'appuie sur l'étiquette et sur ces ingrédients partagés, jamais sur un pourcentage : « Assez proche : 12 ingrédients en commun, dont les principaux : myristic acid, lauric acid, potassium hydroxide ». Le score de 0 à 100 ne se lit pas comme une part de la formule (voir « Score et étiquettes »).
 
 **Évaluation.** Rappel@5 sur les paires de référence, suivi dans un modèle dbt dédié pour voir l'effet de chaque changement de réglage.
 

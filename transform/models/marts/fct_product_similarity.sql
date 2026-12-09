@@ -122,8 +122,8 @@ select
     similarity_j_idf,
     similarity_j,
     shared_ingredient_count,
-    -- Display score 0-100 (step 1c: J with rarity weights only). Not a percentage of
-    -- resemblance: the interface shows the label (docs/SCORING.md).
+    -- Score 0-100 (step 1c: J with rarity weights only), for ranking and the API. Not a
+    -- percentage of resemblance; the interface shows the label instead (docs/SCORING.md).
     cast(round(100 * similarity_j_idf) as integer) as similarity_score,
     -- Provisional thresholds (vars), to be tuned at step 1d.
     case

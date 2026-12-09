@@ -252,8 +252,9 @@ models:
                 min_value: 1
       - name: similarity_score
         description: >
-          round(100 x similarity_j_idf), integer 0-100. Not a percentage of
-          resemblance and not to be displayed as one: the interface shows the label.
+          round(100 x similarity_j_idf), integer 0-100, used for ranking and technical
+          transparency. Not a percentage of resemblance and not shown in the interface,
+          which shows the label and the main shared ingredients.
         data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:

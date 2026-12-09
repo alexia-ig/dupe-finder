@@ -4,7 +4,7 @@
 
 **Trouver l'alternative la plus proche d'un soin visage ou d'un parfum, et comprendre pourquoi.**
 
-Deux produits aux formules quasi identiques peuvent varier de 1 à 5 en prix. Dupe Finder compare les soins sur leur composition INCI et les parfums sur leur pyramide olfactive, puis affiche un **score de similarité transparent** : actifs communs, ingrédients différents, poids de chaque position dans la liste.
+Deux produits aux formules quasi identiques peuvent varier de 1 à 5 en prix. Dupe Finder compare les soins sur leur composition INCI et les parfums sur leur pyramide olfactive, puis explique la ressemblance de façon **transparente** : une étiquette (Très proche, Proche, Assez proche), les actifs communs, les ingrédients différents, le poids de chaque position dans la liste.
 
 C'est aussi une vitrine **Analytics Engineering / Data Governance** : pipeline de bout en bout, modélisation dbt, référentiel maître des ingrédients, règles de qualité testées, lignage et documentation publiés.
 

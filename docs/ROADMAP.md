@@ -91,7 +91,8 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 >
 > - **Dépendances** : `fastapi` et `uvicorn` (principal), `httpx` (dev) ; `duckdb` déclaré explicitement (l'API l'importe directement), à la version déjà verrouillée.
 > - **Aucun calcul dans l'API** : score, étiquettes, recherche normalisée (`search_text`) et ingrédients communs (`fct_product_similarity_ingredient`) viennent de dbt.
-> - **Étiquettes** « Très proche / Proche / Assez proche » : seuils provisoires 0,50 / 0,35 / 0,20 en `vars`, à caler à l'étape 1d. Le score de 0 à 100 n'est pas un pourcentage et ne s'affiche pas comme tel ([SCORING.md](SCORING.md)).
+> - **Étiquettes** « Très proche / Proche / Assez proche » : seuils provisoires 0,50 / 0,35 / 0,20 en `vars`, à caler à l'étape 1d. Le score de 0 à 100 n'est pas un pourcentage ([SCORING.md](SCORING.md)).
+> - **Affichage** : les cartes de résultats montrent l'étiquette et les ingrédients communs principaux, sans score chiffré ; le score reste dans l'API pour le tri et la transparence technique ([PRD.md](PRD.md)).
 > - `/compare/inci` reportée.
 
 ### 1d — Front

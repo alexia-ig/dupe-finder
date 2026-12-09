@@ -109,7 +109,7 @@ Une ligne par colonne exposée par l'API (étape 1c), à compléter au fil des p
 | `fct_product_ingredient` | `ingredient_name` | texte | Nom maître de l'ingrédient | Token nettoyé ou synonyme | non nul | `ingredients[].name` |
 | `fct_product_ingredient` | `match_method` | texte | Méthode de rapprochement | `identity` ou `synonym` (`exact` avec CosIng en phase 2) | valeurs acceptées | `ingredients[].match_method` |
 | `fct_product_similarity` | `neighbor_rank` | entier | Rang du voisin, 1 = le plus proche | Tri sur J idf, puis J, ingrédients communs, code | non nul, 1 à 20 | `dupes[].rank` |
-| `fct_product_similarity` | `similarity_score` | entier | Score affiché de 0 à 100 ; **pas un pourcentage de ressemblance** | arrondi de 100 × `similarity_j_idf` ([SCORING.md](SCORING.md)) | non nul, 0 à 100 | `dupes[].score` |
+| `fct_product_similarity` | `similarity_score` | entier | Score de 0 à 100 pour le tri et la transparence technique, non affiché dans l'interface ; **pas un pourcentage de ressemblance** | arrondi de 100 × `similarity_j_idf` ([SCORING.md](SCORING.md)) | non nul, 0 à 100 | `dupes[].score` |
 | `fct_product_similarity` | `similarity_level` | texte | Code de l'étiquette de ressemblance | Seuils provisoires en `vars` (0,50 / 0,35 / 0,20) | valeurs acceptées | `dupes[].level` |
 | `fct_product_similarity` | `similarity_label` | texte | Étiquette affichée : Très proche, Proche, Assez proche, ou nulle | Mêmes seuils | valeurs acceptées | `dupes[].label` |
 | `fct_product_similarity` | `similarity_j_idf` | décimal | J pondéré par la position et la rareté, de 0 à 1 ; critère de tri | [SCORING.md](SCORING.md) | non nul, 0 à 1 | `dupes[].similarity_j_idf` |

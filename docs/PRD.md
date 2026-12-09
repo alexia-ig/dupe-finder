@@ -14,7 +14,7 @@ Dupe Finder trouve, pour un soin visage ou un parfum donné, les produits les pl
 - Passionnée de skincare qui lit les INCI et veut comparer finement.
 - Recruteur ou manager data qui évalue le projet (utilisateur secondaire, mais déterminant).
 
-**Proposition de valeur.** Un score de similarité transparent : actifs communs, ingrédients différents, position dans la liste, et un lien vers chaque produit. Les prix ne sont pas affichés au MVP.
+**Proposition de valeur.** Une ressemblance expliquée de façon transparente : une étiquette (Très proche, Proche, Assez proche) appuyée sur les actifs communs, les ingrédients différents et leur position dans la liste, et un lien vers chaque produit. Le score chiffré sert au tri et reste exposé par l'API, mais l'interface ne l'affiche pas. Les prix ne sont pas affichés au MVP.
 
 **Objectifs portfolio.**
 
@@ -33,7 +33,7 @@ Le MVP couvre deux univers : les soins visage (sérums, crèmes, nettoyants, ton
 | Recherche d'un soin ou d'un parfum par nom ou marque | Scan de code-barres ou photo d'étiquette (OCR) |
 | Soins : collage d'une liste INCI libre | Comptes utilisateurs, favoris |
 | Top 5 des produits les plus proches, dans le même univers et la même catégorie | Solaires, maquillage, corps et cheveux |
-| Explication du score : actifs communs (soins), notes communes (parfums) | Affichage et comparaison des prix |
+| Explication de la ressemblance : étiquette, actifs communs (soins), notes communes (parfums) | Affichage et comparaison des prix |
 | Lien vers la page du produit (marque ou Open Beauty Facts) | Embeddings et modèles appris |
 | Page « Méthode et qualité des données » publique | Application mobile |
 
@@ -61,7 +61,7 @@ Le parcours principal tient en trois écrans : recherche, résultats, comparaiso
 **Parcours type.**
 
 1. L'utilisatrice tape « The Ordinary Niacinamide » et choisit le produit dans l'autocomplétion.
-2. La page résultats affiche 5 cartes : nom, marque, score sur 100, lien vers le produit, 3 actifs communs.
+2. La page résultats affiche 5 cartes : nom, marque, étiquette de ressemblance, ingrédients communs principaux, lien vers le produit. Pas de score chiffré : le score sur 100 reste dans l'API pour le tri et la transparence technique.
 3. Un clic ouvre la comparaison côte à côte : les deux INCI avec les ingrédients communs surlignés pour un soin, les deux pyramides olfactives pour un parfum, et la décomposition du score.
 
 ## 4. Sources de données et licences

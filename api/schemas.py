@@ -57,8 +57,9 @@ class Dupe(BaseModel):
     obf_url: str = Field(description="Fiche du produit proche sur Open Beauty Facts.")
     score: int = Field(
         description=(
-            "Score de 0 à 100 (100 fois J avec poids de rareté). Ce n'est pas un "
-            "pourcentage de ressemblance : afficher l'étiquette."
+            "Score de 0 à 100 (100 fois J avec poids de rareté), pour le tri et la "
+            "transparence technique. Ce n'est pas un pourcentage de ressemblance et "
+            "l'interface ne l'affiche pas : elle montre l'étiquette."
         )
     )
     level: SimilarityLevel | None = Field(
