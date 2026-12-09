@@ -10,6 +10,7 @@ dependencies = [
     # compatible dbt ranges, so dbt upgrades are deliberate.
     "dbt-core>=1.12,<1.13",
     "dbt-duckdb>=1.11",
+    "polars>=2.1.0",
 ]
 
 [dependency-groups]
@@ -59,4 +60,6 @@ exclude = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Repository root on sys.path so tests import `ingestion` without packaging the project.
+pythonpath = ["."]
 addopts = "-ra --strict-markers"

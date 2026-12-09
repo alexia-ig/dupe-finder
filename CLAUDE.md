@@ -30,6 +30,10 @@ make test        # pytest
 make dbt-debug   # vérifie la config dbt et la connexion DuckDB
 make check       # lint + test + dbt-debug : doit passer avant de dire « terminé »
 make clean       # caches et artefacts dbt (garde data/)
+make ingest      # télécharge l'export OBF (version OBF_REVISION, épinglée), vérifie son SHA-256,
+                 # construit data/raw/obf_face_care.parquet (règle R1)
+make audit       # indicateurs de l'extraction -> data/raw/obf_face_care.audit.md
+make fixture     # tire la fixture CI de 200 produits -> tests/fixtures/ (déterministe)
 ```
 
 dbt se lance **depuis `transform/`** (chemins DuckDB relatifs), cible choisie par `DBT_TARGET` (`dev` par défaut, `ci`, `prod`) :
@@ -39,7 +43,9 @@ cd transform && uv run dbt <commande> --profiles-dir .
 make check DBT_TARGET=ci
 ```
 
-À venir (cibles Makefile à créer dans les phases concernées) : `make ingest` (phase 1), `make build` (`dbt build`, phase 1-2), `make serve` (API + front, phase 5).
+À venir (cibles Makefile à créer dans les phases concernées) : `make build` (`dbt build`, étape 1b), `make demo` (API + front, étape 1d).
+
+Hors `make`, lancer les scripts Python qui accèdent au réseau avec `env -u SSLKEYLOGFILE` (voir README, « Dépannage »).
 
 ## Conventions
 

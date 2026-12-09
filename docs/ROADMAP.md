@@ -2,7 +2,9 @@
 
 > Source : sections 14 et 15 de [DOSSIER_CONCEPTION.md](DOSSIER_CONCEPTION.md).
 
-Sept phases séquentielles, environ 7 à 9 semaines à temps partiel pour le MVP. Les soins passent en premier : les parfums réutilisent ensuite le même socle. Une branche git par phase, fusionnée dans `main` par pull request avec la CI au vert.
+Six phases séquentielles. Après le socle, la phase 1 livre une **tranche verticale** : une version minimale qui marche de bout en bout sur les soins visage (ingestion → dbt → API → front). Les phases suivantes améliorent chaque couche. Les soins passent en premier : les parfums réutilisent ensuite le même socle. Une branche git par étape ou par phase, fusionnée dans `main` par pull request avec la CI au vert.
+
+> **Changement de découpage (après la phase 0).** Le plan initial du dossier de conception allait couche par couche, en sept phases. Il est remplacé par ce découpage en tranche verticale. Les durées sont à réestimer à la fin de la phase 1.
 
 Légende : `[x]` fait · `[~]` fait en partie · `[ ]` à faire.
 
@@ -21,65 +23,95 @@ Légende : `[x]` fait · `[~]` fait en partie · `[ ]` à faire.
 
 > **Note.** En phase 0, la CI se limite à `make check` (lint + tests + `dbt debug`). Le `dbt build` sur un échantillon de 200 produits et les tests front prévus dans [ARCHITECTURE.md](ARCHITECTURE.md) arrivent avec les phases concernées.
 
-## Phase 1 — Ingestion et audit des sources (4-5 jours)
+## Phase 1 — Tranche verticale soins visage
 
-- [ ] Ajouter Polars aux dépendances (`uv add polars`)
-- [ ] Export OBF filtré sur les soins visage
-- [ ] Test de l'API Aromatheca
-- [ ] Notebook d'exploration
-- [ ] Cibles Makefile `ingest` (et `build` si utile)
-- **Sortie :** volumétrie et taux de remplissage documentés pour chaque source ; décision sur le volume du seed parfums.
+Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
-> **Décisions prises (à implémenter en phase 1).**
+### 1a — Ingestion
+
+- [x] Ajouter Polars aux dépendances
+- [x] Export Open Beauty Facts téléchargé dans `data/raw/source/`, avec ses métadonnées (URL, date, taille, SHA-256)
+- [x] Règle de filtre « soins visage » validée sur les effectifs réels : R1, balises visage explicites ([ADR 0002](adr/0002-regle-filtre-soins-visage.md))
+- [x] `data/raw/obf_face_care.parquet` : produits avec une liste d'ingrédients non vide, colonnes retenues
+- [x] Audit chiffré : [AUDIT_OBF.md](AUDIT_OBF.md)
+- [x] Fixture CI de 200 produits, tirage déterministe : `tests/fixtures/obf_face_care_sample.parquet`
+- [x] Cibles Makefile `ingest`, `audit`, `fixture`
+- **Sortie :** `make ingest` et `make fixture` fonctionnent, audit rédigé avec de vrais chiffres.
+
+### 1b — dbt minimal
+
+- [ ] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
+- [ ] Staging
+- [ ] Découpage des listes d'ingrédients en tokens ordonnés
+- [ ] Normalisation simple : correspondance exacte et petite table de synonymes
+- [ ] Score « formule partagée » seul (J, Jaccard pondéré)
+- [ ] Cible Makefile `build`
+- **Sortie :** top voisins calculé pour chaque produit, tests dbt au vert en `dev` et en `ci`.
+
+### 1c — API
+
+- [ ] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
+- **Sortie :** les deux routes répondent en local, avec leurs tests.
+
+### 1d — Front
+
+- [ ] Recherche et page de résultats
+- [ ] Commande `make demo`
+- **Sortie :** parcours complet fonctionnel en local sur les soins visage.
+
+> **Décisions prises.**
 >
-> - **Polars** est ajouté en phase 1 pour l'ingestion.
+> - **Polars** est ajouté à l'étape 1a pour l'ingestion.
 > - **Chemin des données brutes** : Python télécharge l'export OBF, le filtre sur les soins visage et écrit du **Parquet dans `data/raw/`**. dbt déclare ces fichiers comme **sources** (lecture de Parquet externe par dbt-duckdb). Aucune table `raw` n'est donc créée par Python dans DuckDB : la frontière Python / dbt est le fichier Parquet.
 > - **Cible `dev`** : tous les soins visage filtrés.
 > - **Cible `ci`** : un Parquet figé de 200 produits, versionné dans `tests/fixtures/`, chargé **par le même chemin que les vraies données** (mêmes sources dbt, seul l'emplacement change selon la cible). Pas de seed dbt pour des données brutes : les seeds restent réservés aux référentiels saisis à la main.
+> - **Reporté aux phases suivantes** : CosIng, actifs clés, profil fonctionnel, parfums, module de rapprochement assisté.
 
-## Phase 2 — Normalisation soins (1-2 semaines)
+## Phase 2 — Qualité de la normalisation
 
-- [ ] Staging
-- [ ] Tokenisation
-- [ ] Rapprochement CosIng, synonymes
+- [ ] Rapprochement CosIng (nom INCI officiel, CAS, fonctions)
+- [ ] Table de synonymes complète, rapprochement flou
 - [ ] PubChem et Wikidata
 - [ ] Module de rapprochement assisté et son jeu d'évaluation
-- [ ] `dim_ingredient`
+- [ ] `dim_ingredient` complet
+- [ ] **Classification par nom** des produits sans catégorie ou à catégories génériques (règles R3/R4 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md)) :
+  - [ ] colonne `category_source` (`category` ou `name`) pour tracer l'origine de la classification ;
+  - [ ] revue manuelle d'un échantillon pour mesurer la précision avant d'adopter la règle ;
+  - [ ] objectif : 1 500 soins visage ou plus.
+- [ ] Réévaluer l'exclusion des produits « visage et corps » (ADR 0002)
+- [ ] Règles de qualité de [DATA_MODEL.md](DATA_MODEL.md) en tests dbt
 - [ ] **Décider** le nom et la forme de `mart_data_quality` (préfixe hors convention, table dbt ou artefact d'exécution)
 - **Sortie :** taux de reconnaissance ≥ 90 % sur l'échantillon, tests dbt au vert.
 
-## Phase 3 — Similarité soins (1 semaine)
+## Phase 3 — Score complet
 
 - [ ] **Source de vérité unique pour les coefficients du score**, lue à la fois par dbt (`vars`) et par l'implémentation Python de `scoring/` (parité SQL / Python)
-- [ ] Poids, composantes J/A/F
-- [ ] `fct_product_similarity`
+- [ ] Composantes A (actifs clés) et F (profil fonctionnel), en plus de J
+- [ ] `fct_product_similarity` complet et explication du score dans l'API et le front
+- [ ] Comparaison d'une liste INCI collée (US4)
 - [ ] 20 paires de référence
 - [ ] Tests unitaires dbt (`unit_tests`) sur les deux cas de la règle d'actifs ([SCORING.md](SCORING.md)) :
   - [ ] référence avec actif clé, candidat sans actif commun → score plafonné à 40
   - [ ] référence sans actif clé → A retirée, score = 100 × (0,85 J + 0,15 F)
 - **Sortie :** Rappel@5 ≥ 75 % sur les soins.
 
-## Phase 4 — Parfums (1-1,5 semaine)
+## Phase 4 — Parfums
 
+- [ ] Test de l'API Aromatheca et décision sur le volume du seed parfums
 - [ ] Seed des notes
 - [ ] `dim_note`
 - [ ] **Définition mathématique** de « une note présente à un autre étage compte à moitié »
 - [ ] Score par étage
 - [ ] 20 paires de référence
+- [ ] Univers parfums dans l'API et le front
 - **Sortie :** Rappel@5 ≥ 75 % sur les parfums.
 
-## Phase 5 — API et front (1-2 semaines)
+## Phase 5 — Mise en ligne
 
-- [ ] Routes FastAPI
-- [ ] Pages React pour les deux univers
 - [ ] Page Méthode et qualité
-- [ ] Cible Makefile `serve`
-- **Sortie :** parcours complet fonctionnel en local.
-
-## Phase 6 — Mise en ligne et finitions (3-4 jours)
-
-- [ ] Déploiement
+- [ ] Déploiement (front, API)
 - [ ] Docs dbt publiées
+- [ ] Rafraîchissement mensuel (`refresh.yml`)
 - [ ] README, démo GIF
 - [ ] Décisions d'architecture (ADR)
 - **Sortie :** URL publique partageable sur le CV.
@@ -91,11 +123,11 @@ Légende : `[x]` fait · `[~]` fait en partie · `[ ]` à faire.
 
 ## Risques et parades
 
-Les deux risques principaux sont la qualité des données OBF et la rareté des données ouvertes sur les parfums. Les deux se vérifient dès la phase 1, avant d'investir dans le reste.
+Les deux risques principaux sont la qualité des données OBF et la rareté des données ouvertes sur les parfums. Le premier se vérifie dès l'étape 1a (audit OBF), le second au début de la phase 4.
 
 | Risque | Probabilité | Impact | Parade |
 | --- | --- | --- | --- |
-| Trop peu de soins visage avec une liste d'ingrédients exploitable | Moyenne | Élevé | Mesurer en phase 1 ; compléter à la main 100 produits populaires |
+| Trop peu de soins visage avec une liste d'ingrédients exploitable | Moyenne | Élevé | Mesurer à l'étape 1a ; compléter à la main 100 produits populaires |
 | Données ouvertes sur les notes de parfums trop maigres | Élevée | Élevé | Seed manuel de 150 à 300 parfums populaires, sources datées ; Aromatheca en complément |
 | Saisie du seed parfums trop longue | Moyenne | Moyen | Limiter aux familles les plus demandées ; formulaire de saisie simple ou tableur structuré |
 | Ingrédients ou notes en plusieurs langues, mal saisis | Élevée | Moyen | Tables de synonymes, rapprochement flou, rapports des termes non reconnus |

@@ -2,4 +2,4 @@
 
 Front React + Vite + TypeScript + Tailwind (interface en français).
 
-Vide en phase 0 : arrive en phase 5.
+Vide pour l'instant : recherche et résultats à l'étape 1d de la phase 1 (`make demo`), univers parfums en phase 4.

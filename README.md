@@ -1,6 +1,6 @@
 # Dupe Finder
 
-> 🚧 **En construction** : phase 0 (socle) en cours. Voir la [roadmap](docs/ROADMAP.md).
+> 🚧 **En construction** : phase 1 (tranche verticale sur les soins visage) en cours. Voir la [roadmap](docs/ROADMAP.md).
 
 **Trouver l'alternative la plus proche d'un soin visage ou d'un parfum, et comprendre pourquoi.**
 
@@ -8,7 +8,7 @@ Deux produits aux formules quasi identiques peuvent varier de 1 à 5 en prix. Du
 
 C'est aussi une vitrine **Analytics Engineering / Data Governance** : pipeline de bout en bout, modélisation dbt, référentiel maître des ingrédients, règles de qualité testées, lignage et documentation publiés.
 
-*Démo, lien vers l'app et indicateurs de qualité : à venir (phase 6).*
+*Démo, lien vers l'app et indicateurs de qualité : à venir (phase 5).*
 
 ## Architecture
 

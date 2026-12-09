@@ -24,7 +24,9 @@ Dupe Finder trouve, pour un soin visage ou un parfum donné, les produits les pl
 
 ## 2. Périmètre du MVP
 
-Le MVP couvre deux univers : les soins visage (sérums, crèmes, nettoyants, toniques, contours des yeux) et les parfums. Objectif : 1 500 à 3 000 soins et 200 à 500 parfums exploitables, en 7 à 9 semaines à temps partiel.
+Le MVP couvre deux univers : les soins visage (sérums, crèmes, nettoyants, toniques, contours des yeux) et les parfums. Objectif : environ 1 000 soins visage exploitables en phase 1, 1 500 ou plus visés en phase 2 grâce à la classification par nom (voir [ADR 0002](adr/0002-regle-filtre-soins-visage.md)), et 200 à 500 parfums exploitables.
+
+> **Révision (2026-12-09).** L'objectif initial était de 1 500 à 3 000 soins. L'audit de l'export Open Beauty Facts montre que les catégories explicites ne donnent qu'environ 1 000 soins visage avec une liste d'ingrédients ([AUDIT_OBF.md](AUDIT_OBF.md)).
 
 | Dans le MVP | Hors MVP (plus tard) |
 | --- | --- |
