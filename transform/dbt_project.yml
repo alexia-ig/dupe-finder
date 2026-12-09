@@ -40,3 +40,11 @@ vars:
   w_min: 0.15
   # Neighbours kept per product in fct_product_similarity.
   top_k_neighbors: 20
+  # Rarity weighting (step 1b+): weight = w(p) * idf ^ idf_power, idf = ln(N / df),
+  # N = searchable products, df = searchable products containing the ingredient.
+  # idf_power < 1 softens rarity against position (0.5 = square root).
+  idf_power: 1
+  # Ingredients found in fewer products than this get an idf of 0: an ingredient seen
+  # in a single product can never be shared, it would only inflate the union (and is
+  # often a data-entry artefact).
+  idf_min_product_count: 2

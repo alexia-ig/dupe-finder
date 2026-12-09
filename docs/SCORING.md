@@ -12,9 +12,20 @@ $$
 w(p) = \max\left( \frac{1}{\sqrt{p}},\ w_{\min} \right) \quad \text{avec } w_{\min} = 0{,}15
 $$
 
+**Pondération par rareté (étape 1b+).** Un ingrédient présent presque partout (eau, glycérine) dit peu de chose sur la ressemblance de deux formules. Le poids de position est donc multiplié par l'idf de l'ingrédient :
+
+$$
+\text{poids}(i) = w(p_i) \times \text{idf}(i)^{\,\alpha} \quad \text{avec } \text{idf}(i) = \ln\frac{N}{n_i}
+$$
+
+- $N$ : nombre de produits retenus ; $n_i$ : nombre de produits retenus qui contiennent l'ingrédient $i$.
+- $\alpha$ = `idf_power` (1 par défaut) : un exposant inférieur à 1 atténue la rareté face à la position.
+- **Pas de plancher** : un ingrédient présent partout a un idf proche de 0, c'est l'effet recherché. Si l'union des poids de deux produits vaut 0, la paire est écartée (pas de 0/0).
+- **Ingrédients vus dans un seul produit** (moins de `idf_min_product_count` = 2 produits) : idf = 0. Ils ne peuvent jamais être communs à deux produits, ils ne feraient que gonfler l'union ; ce sont souvent des erreurs de saisie. Un actif rare mais réel sera pris en compte par la composante A.
+
 **Composantes du score.**
 
-1. **Jaccard pondéré sur tous les ingrédients** (J) : somme des poids minimum sur les ingrédients communs, divisée par la somme des poids maximum sur l'union.
+1. **Jaccard pondéré sur tous les ingrédients** (J) : somme des poids minimum sur les ingrédients communs, divisée par la somme des poids maximum sur l'union, avec les poids ci-dessus. Le J à poids de position seuls (sans idf) est conservé à côté, pour comparaison.
 2. **Recouvrement des actifs clés** (A) : Jaccard sur les seuls ingrédients du référentiel d'actifs (niacinamide, rétinol, acide salicylique…). Un dupe sans le même actif principal n'en est pas un.
 3. **Profil fonctionnel** (F) : similarité cosinus entre les vecteurs de fonctions CosIng (humectant, émollient, conservateur…) pondérés par position.
 

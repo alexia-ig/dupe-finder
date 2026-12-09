@@ -74,7 +74,18 @@ models:
           - not_null
           - unique
       - name: product_count
-        description: Number of searchable products containing the ingredient.
+        description: Number of searchable products containing the ingredient (df).
+        data_tests:
+          - not_null
+      - name: idf
+        description: ln(N / df); 0 for corpus singletons.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+      - name: is_corpus_singleton
+        description: Found in fewer than `idf_min_product_count` searchable products.
         data_tests:
           - not_null
       - name: has_synonym_match
@@ -84,8 +95,9 @@ models:
 
   - name: fct_product_ingredient
     description: >
-      One row per searchable product and master ingredient, with its position
-      and position weight w(p) = max(1 / sqrt(p), w_min) (docs/SCORING.md).
+      One row per searchable product and master ingredient, with its position,
+      position weight w(p) = max(1 / sqrt(p), w_min), rarity (idf) and combined
+      weight w(p) x idf ^ idf_power (docs/SCORING.md).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -127,13 +139,40 @@ models:
               arguments:
                 min_value: "{{ var('w_min') }}"
                 max_value: 1
+      - name: product_count
+        description: Number of searchable products containing the ingredient (df).
+        data_tests:
+          - not_null
+      - name: is_corpus_singleton
+        description: >
+          Found in fewer than `idf_min_product_count` searchable products: idf set to
+          0 (it can never be shared, it would only inflate the union).
+        data_tests:
+          - not_null
+      - name: idf
+        description: >
+          ln(N / df), N = searchable products. No floor (aqua is close to 0 on
+          purpose); 0 for corpus singletons.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+      - name: rarity_weight
+        description: w(p) x idf ^ idf_power, used by `similarity_j_idf`.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
 
   - name: fct_product_similarity
     description: >
       Top `top_k_neighbors` neighbours of each product, within the same
-      sub-category and the same `contains_uv_filter`, ranked on J (weighted
-      Jaccard on all ingredients). Step 1b: J only; the full score (A, F, cap at
-      40) comes later. A product without any shared ingredient in its group has no
+      sub-category and the same `contains_uv_filter`, ranked on
+      `similarity_j_idf` (weighted Jaccard, weights w(p) x idf ^ idf_power);
+      `similarity_j` (position weights only, step 1b) is kept for comparison.
+      J only for now; the full score (A, F, cap at 40) comes later. A product without any shared ingredient in its group has no
       row. Same brand with J = 1 is not a neighbour (most likely the same product
       under a translated name).
     data_tests:
@@ -179,8 +218,18 @@ models:
               arguments:
                 min_value: 1
                 max_value: "{{ var('top_k_neighbors') }}"
+      - name: similarity_j_idf
+        description: >
+          Weighted Jaccard with rarity weights, in [0, 1]. Ranking criterion.
+          Pairs whose rarity union is 0 are dropped.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: similarity_j
-        description: Weighted Jaccard J, in ]0, 1].
+        description: Weighted Jaccard with position weights only (step 1b), in ]0, 1].
         data_tests:
           - not_null
           - dbt_expectations.expect_column_values_to_be_between:

@@ -69,6 +69,7 @@ unit_tests:
 
   - name: similarity_is_weighted_jaccard_within_group
     description: >
+      Rarity weights equal to position weights here (idf = 1), so both J agree.
       A = {aqua: 1, glycerin: 0.5}, B = {aqua: 1, parfum: 0.5}:
       J = min(1, 1) / (1.5 + 1.5 - 1) = 0.5. C has the same formula as A but
       another sub-category, D another UV value: neither is a neighbour.
@@ -76,13 +77,13 @@ unit_tests:
     given:
       - input: ref('fct_product_ingredient')
         rows:
-          - {product_key: a, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: a, ingredient_key: glycerin, ingredient_weight: 0.5}
-          - {product_key: b, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: b, ingredient_key: parfum, ingredient_weight: 0.5}
-          - {product_key: c, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: c, ingredient_key: glycerin, ingredient_weight: 0.5}
-          - {product_key: d, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: a, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: a, ingredient_key: glycerin, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: b, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: b, ingredient_key: parfum, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: c, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: c, ingredient_key: glycerin, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: d, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
       - input: ref('dim_product')
         rows:
           - {product_key: a, code: a, face_care_subcategory: serum, contains_uv_filter: false}
@@ -110,28 +111,28 @@ unit_tests:
     given:
       - input: ref('fct_product_ingredient')
         rows:
-          - {product_key: a, ingredient_key: i01, ingredient_weight: 1.0}
-          - {product_key: a, ingredient_key: i02, ingredient_weight: 0.7071067811865475}
-          - {product_key: a, ingredient_key: i03, ingredient_weight: 0.5773502691896258}
-          - {product_key: a, ingredient_key: i04, ingredient_weight: 0.5}
-          - {product_key: a, ingredient_key: i05, ingredient_weight: 0.4472135954999579}
-          - {product_key: a, ingredient_key: i06, ingredient_weight: 0.4082482904638631}
-          - {product_key: a, ingredient_key: i07, ingredient_weight: 0.3779644730092272}
-          - {product_key: a, ingredient_key: i08, ingredient_weight: 0.35355339059327373}
-          - {product_key: a, ingredient_key: i09, ingredient_weight: 0.3333333333333333}
-          - {product_key: a, ingredient_key: i10, ingredient_weight: 0.31622776601683794}
-          - {product_key: a, ingredient_key: i11, ingredient_weight: 0.30151134457776363}
-          - {product_key: b, ingredient_key: i01, ingredient_weight: 1.0}
-          - {product_key: b, ingredient_key: i02, ingredient_weight: 0.7071067811865475}
-          - {product_key: b, ingredient_key: i03, ingredient_weight: 0.5773502691896258}
-          - {product_key: b, ingredient_key: i04, ingredient_weight: 0.5}
-          - {product_key: b, ingredient_key: i05, ingredient_weight: 0.4472135954999579}
-          - {product_key: b, ingredient_key: i06, ingredient_weight: 0.4082482904638631}
-          - {product_key: b, ingredient_key: i07, ingredient_weight: 0.3779644730092272}
-          - {product_key: b, ingredient_key: i08, ingredient_weight: 0.35355339059327373}
-          - {product_key: b, ingredient_key: i09, ingredient_weight: 0.3333333333333333}
-          - {product_key: b, ingredient_key: i10, ingredient_weight: 0.31622776601683794}
-          - {product_key: b, ingredient_key: i11, ingredient_weight: 0.30151134457776363}
+          - {product_key: a, ingredient_key: i01, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: a, ingredient_key: i02, ingredient_weight: 0.7071067811865475, rarity_weight: 0.7071067811865475}
+          - {product_key: a, ingredient_key: i03, ingredient_weight: 0.5773502691896258, rarity_weight: 0.5773502691896258}
+          - {product_key: a, ingredient_key: i04, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: a, ingredient_key: i05, ingredient_weight: 0.4472135954999579, rarity_weight: 0.4472135954999579}
+          - {product_key: a, ingredient_key: i06, ingredient_weight: 0.4082482904638631, rarity_weight: 0.4082482904638631}
+          - {product_key: a, ingredient_key: i07, ingredient_weight: 0.3779644730092272, rarity_weight: 0.3779644730092272}
+          - {product_key: a, ingredient_key: i08, ingredient_weight: 0.35355339059327373, rarity_weight: 0.35355339059327373}
+          - {product_key: a, ingredient_key: i09, ingredient_weight: 0.3333333333333333, rarity_weight: 0.3333333333333333}
+          - {product_key: a, ingredient_key: i10, ingredient_weight: 0.31622776601683794, rarity_weight: 0.31622776601683794}
+          - {product_key: a, ingredient_key: i11, ingredient_weight: 0.30151134457776363, rarity_weight: 0.30151134457776363}
+          - {product_key: b, ingredient_key: i01, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: b, ingredient_key: i02, ingredient_weight: 0.7071067811865475, rarity_weight: 0.7071067811865475}
+          - {product_key: b, ingredient_key: i03, ingredient_weight: 0.5773502691896258, rarity_weight: 0.5773502691896258}
+          - {product_key: b, ingredient_key: i04, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: b, ingredient_key: i05, ingredient_weight: 0.4472135954999579, rarity_weight: 0.4472135954999579}
+          - {product_key: b, ingredient_key: i06, ingredient_weight: 0.4082482904638631, rarity_weight: 0.4082482904638631}
+          - {product_key: b, ingredient_key: i07, ingredient_weight: 0.3779644730092272, rarity_weight: 0.3779644730092272}
+          - {product_key: b, ingredient_key: i08, ingredient_weight: 0.35355339059327373, rarity_weight: 0.35355339059327373}
+          - {product_key: b, ingredient_key: i09, ingredient_weight: 0.3333333333333333, rarity_weight: 0.3333333333333333}
+          - {product_key: b, ingredient_key: i10, ingredient_weight: 0.31622776601683794, rarity_weight: 0.31622776601683794}
+          - {product_key: b, ingredient_key: i11, ingredient_weight: 0.30151134457776363, rarity_weight: 0.30151134457776363}
       - input: ref('dim_product')
         rows:
           - {product_key: a, code: a, face_care_subcategory: serum, contains_uv_filter: false}
@@ -150,12 +151,12 @@ unit_tests:
     given:
       - input: ref('fct_product_ingredient')
         rows:
-          - {product_key: nl, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: nl, ingredient_key: glycerin, ingredient_weight: 0.5}
-          - {product_key: en, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: en, ingredient_key: glycerin, ingredient_weight: 0.5}
-          - {product_key: other, ingredient_key: aqua, ingredient_weight: 1.0}
-          - {product_key: other, ingredient_key: glycerin, ingredient_weight: 0.5}
+          - {product_key: nl, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: nl, ingredient_key: glycerin, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: en, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: en, ingredient_key: glycerin, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: other, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: other, ingredient_key: glycerin, ingredient_weight: 0.5, rarity_weight: 0.5}
       - input: ref('dim_product')
         rows:
           - {product_key: nl, code: nl, brand_key: cerave, face_care_subcategory: cleanser, contains_uv_filter: false}
@@ -167,3 +168,120 @@ unit_tests:
         - {product_key: en, neighbor_product_key: other, neighbor_rank: 1, similarity_j: 1.0}
         - {product_key: other, neighbor_product_key: en, neighbor_rank: 1, similarity_j: 1.0}
         - {product_key: other, neighbor_product_key: nl, neighbor_rank: 2, similarity_j: 1.0}
+
+  - name: idf_is_ln_of_n_over_df_with_singletons_at_zero
+    description: >
+      N = 4 searchable products. aqua in 4 -> idf ln(4/4) = 0 (no floor);
+      glycerin in 2 -> ln(2); rare in 1 -> 0 (below idf_min_product_count = 2).
+      rarity_weight = w(p) x idf: glycerin at position 1 -> ln(2), at position 4 ->
+      0.5 x ln(2).
+    model: fct_product_ingredient
+    overrides:
+      vars:
+        idf_power: 1
+        idf_min_product_count: 2
+    given:
+      - input: ref('int_ingredients_matched')
+        rows:
+          - {code: p1, ingredient_position: 1, ingredient_name: "glycerin", match_method: identity}
+          - {code: p1, ingredient_position: 2, ingredient_name: "aqua", match_method: identity}
+          - {code: p1, ingredient_position: 3, ingredient_name: "rare", match_method: identity}
+          - {code: p2, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+          - {code: p2, ingredient_position: 4, ingredient_name: "glycerin", match_method: identity}
+          - {code: p3, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+          - {code: p4, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: k1, code: p1}
+          - {product_key: k2, code: p2}
+          - {product_key: k3, code: p3}
+          - {product_key: k4, code: p4}
+    expect:
+      rows:
+        - {code: p1, ingredient_name: "glycerin", product_count: 2, is_corpus_singleton: false, idf: 0.693147180560, rarity_weight: 0.693147180560}
+        - {code: p1, ingredient_name: "aqua", product_count: 4, is_corpus_singleton: false, idf: 0, rarity_weight: 0}
+        - {code: p1, ingredient_name: "rare", product_count: 1, is_corpus_singleton: true, idf: 0, rarity_weight: 0}
+        - {code: p2, ingredient_name: "aqua", product_count: 4, is_corpus_singleton: false, idf: 0, rarity_weight: 0}
+        - {code: p2, ingredient_name: "glycerin", product_count: 2, is_corpus_singleton: false, idf: 0.693147180560, rarity_weight: 0.346573590280}
+        - {code: p3, ingredient_name: "aqua", product_count: 4, is_corpus_singleton: false, idf: 0, rarity_weight: 0}
+        - {code: p4, ingredient_name: "aqua", product_count: 4, is_corpus_singleton: false, idf: 0, rarity_weight: 0}
+
+  - name: idf_power_softens_rarity
+    description: >
+      idf_power = 0.5: rarity_weight = w(p) x sqrt(idf). N = 4, df = 1 is not a
+      singleton here (idf_min_product_count = 1): idf = ln(4) = 1.386294361120,
+      sqrt = 1.177410022516 (12 decimals).
+    model: fct_product_ingredient
+    overrides:
+      vars:
+        idf_power: 0.5
+        idf_min_product_count: 1
+    given:
+      - input: ref('int_ingredients_matched')
+        rows:
+          - {code: p1, ingredient_position: 1, ingredient_name: "rare", match_method: identity}
+          - {code: p2, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+          - {code: p3, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+          - {code: p4, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: k1, code: p1}
+          - {product_key: k2, code: p2}
+          - {product_key: k3, code: p3}
+          - {product_key: k4, code: p4}
+    expect:
+      rows:
+        - {code: p1, ingredient_name: "rare", idf: 1.386294361120, rarity_weight: 1.177410022516}
+        - {code: p2, ingredient_name: "aqua", idf: 0.287682072452, rarity_weight: 0.536360021303}
+        - {code: p3, ingredient_name: "aqua", idf: 0.287682072452, rarity_weight: 0.536360021303}
+        - {code: p4, ingredient_name: "aqua", idf: 0.287682072452, rarity_weight: 0.536360021303}
+
+  - name: corpus_singleton_counts_in_j_but_not_in_j_idf
+    description: >
+      A = {x: 1, y: 0.5, s: 0.5 (singleton, rarity 0)}, B = {x: 1, z: 0.5}.
+      Position J = 1 / (2 + 1.5 - 1) = 0.4; rarity J = 1 / (1.5 + 1.5 - 1) = 0.5.
+    model: fct_product_similarity
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: a, ingredient_key: x, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: a, ingredient_key: y, ingredient_weight: 0.5, rarity_weight: 0.5}
+          - {product_key: a, ingredient_key: s, ingredient_weight: 0.5, rarity_weight: 0.0}
+          - {product_key: b, ingredient_key: x, ingredient_weight: 1.0, rarity_weight: 1.0}
+          - {product_key: b, ingredient_key: z, ingredient_weight: 0.5, rarity_weight: 0.5}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: a, code: a, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: b, code: b, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+    expect:
+      rows:
+        - {product_key: a, neighbor_product_key: b, similarity_j: 0.4, similarity_j_idf: 0.5}
+        - {product_key: b, neighbor_product_key: a, similarity_j: 0.4, similarity_j_idf: 0.5}
+
+  - name: zero_rarity_union_gives_no_pair
+    description: >
+      Two products sharing only an ingredient found everywhere (rarity weight 0):
+      the rarity union is 0, J would be 0/0, so the pair is dropped (no error).
+    model: fct_product_similarity
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: a, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 0.0}
+          - {product_key: b, ingredient_key: aqua, ingredient_weight: 1.0, rarity_weight: 0.0}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: a, code: a, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: b, code: b, brand_key: "", face_care_subcategory: serum, contains_uv_filter: false}
+    expect:
+      format: sql
+      rows: |
+        select
+            cast(null as varchar) as product_key,
+            cast(null as varchar) as neighbor_product_key,
+            cast(null as varchar) as code,
+            cast(null as varchar) as neighbor_code,
+            cast(null as bigint) as neighbor_rank,
+            cast(null as double) as similarity_j_idf,
+            cast(null as double) as similarity_j,
+            cast(null as bigint) as shared_ingredient_count
+        where false
