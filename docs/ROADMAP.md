@@ -29,13 +29,13 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1a — Ingestion
 
-- [ ] Ajouter Polars aux dépendances
-- [ ] Export Open Beauty Facts téléchargé dans `data/raw/source/`, avec ses métadonnées (URL, date, taille, SHA-256)
-- [ ] Règle de filtre « soins visage » validée sur les effectifs réels : R1, balises visage explicites ([ADR 0002](adr/0002-regle-filtre-soins-visage.md))
-- [ ] `data/raw/obf_face_care.parquet` : produits avec une liste d'ingrédients non vide, colonnes retenues
-- [ ] Audit chiffré : [AUDIT_OBF.md](AUDIT_OBF.md)
-- [ ] Fixture CI de 200 produits, tirage déterministe : `tests/fixtures/obf_face_care_sample.parquet`
-- [ ] Cibles Makefile `ingest`, `audit`, `fixture`
+- [x] Ajouter Polars aux dépendances
+- [x] Export Open Beauty Facts téléchargé dans `data/raw/source/`, avec ses métadonnées (URL, date, taille, SHA-256)
+- [x] Règle de filtre « soins visage » validée sur les effectifs réels : R1, balises visage explicites ([ADR 0002](adr/0002-regle-filtre-soins-visage.md))
+- [x] `data/raw/obf_face_care.parquet` : produits avec une liste d'ingrédients non vide, colonnes retenues
+- [x] Audit chiffré : [AUDIT_OBF.md](AUDIT_OBF.md)
+- [x] Fixture CI de 200 produits, tirage déterministe : `tests/fixtures/obf_face_care_sample.parquet`
+- [x] Cibles Makefile `ingest`, `audit`, `fixture`
 - **Sortie :** `make ingest` et `make fixture` fonctionnent, audit rédigé avec de vrais chiffres.
 
 ### 1b — dbt minimal
