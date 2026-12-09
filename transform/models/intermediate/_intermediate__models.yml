@@ -72,3 +72,42 @@ models:
           `kept_code=<code>` (the product kept) for duplicates.
         data_tests:
           - not_null
+
+  - name: int_ingredients_matched
+    description: >
+      Each token mapped to a master ingredient name. Step 1b methods:
+      `synonym` (token found in the synonym seed) or `identity` (the cleaned token
+      is its own master name, not validated against any reference). Method `exact`
+      (validated against CosIng) replaces `identity` in phase 2.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - code
+              - ingredient_position
+    columns:
+      - name: code
+        description: OBF barcode.
+        data_tests:
+          - not_null
+      - name: ingredient_position
+        description: 1-based rank of the token in the list.
+        data_tests:
+          - not_null
+      - name: ingredient_token
+        description: Normalized token (int_ingredients_tokenized).
+        data_tests:
+          - not_null
+      - name: ingredient_name
+        description: Master ingredient name.
+        data_tests:
+          - not_null
+      - name: match_method
+        description: How the token was mapped.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - identity
+                  - synonym

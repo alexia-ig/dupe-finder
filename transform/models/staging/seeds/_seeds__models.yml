@@ -20,3 +20,20 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: stg_seeds__synonyms
+    description: Synonyms from the `synonyms` seed, trimmed and lower case.
+    columns:
+      - name: synonym_name
+        description: Variant found in ingredient lists (seed column `synonym`).
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: Master ingredient name the variant maps to.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Kind of variant (translation, spelling, us_name…).
+        data_tests:
+          - not_null

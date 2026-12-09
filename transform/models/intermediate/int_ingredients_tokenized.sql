@@ -17,19 +17,24 @@ cleaned as (
         -- 2. comma between two digits (1,2-hexanediol) replaced by a placeholder (U+201A,
         --    restored after the split) so it is not taken as a separator;
         -- 3. "active / inactive ingredients:" headings (US lists) become a separator;
-        -- 4. [bracketed] and (parenthesized) mentions removed: "aqua (water)" -> "aqua";
+        -- 4. [bracketed] and (parenthesized) mentions removed, wherever they are:
+        --    "aqua (water)" -> "aqua", "simmondsia chinensis (jojoba) seed oil" ->
+        --    "simmondsia chinensis seed oil". Two passes, for one level of nesting;
         -- 5. percentages removed: "salicylic acid 2%" -> "salicylic acid".
         regexp_replace(
             regexp_replace(
                 regexp_replace(
                     regexp_replace(
                         regexp_replace(
-                            lower(strip_accents(ingredients_text)),
-                            '(\d),(\d)', '\1‚\2', 'g'
+                            regexp_replace(
+                                lower(strip_accents(ingredients_text)),
+                                '(\d),(\d)', '\1‚\2', 'g'
+                            ),
+                            '(inactive|active)\s+ingredients?\s*:', ',', 'g'
                         ),
-                        '(inactive|active)\s+ingredients?\s*:', ',', 'g'
+                        '\[[^\]]*\]', ' ', 'g'
                     ),
-                    '\[[^\]]*\]', ' ', 'g'
+                    '\([^()]*\)', ' ', 'g'
                 ),
                 '\([^()]*\)', ' ', 'g'
             ),
@@ -52,8 +57,9 @@ trimmed as (
         split_index,
         raw_token,
         -- Per token: keep what follows the last colon ("ingredients/sastojci: aqua"),
-        -- cut an unbalanced parenthesis, drop footnote marks, glue spaces around
-        -- slashes, collapse spaces, trim stray punctuation.
+        -- drop an unclosed parenthesis and what follows it (its content), drop
+        -- footnote marks, glue spaces around slashes, collapse spaces, trim stray
+        -- punctuation.
         trim(
             regexp_replace(
                 regexp_replace(

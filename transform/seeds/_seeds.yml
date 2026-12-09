@@ -28,3 +28,41 @@ seeds:
         data_tests:
           - not_null
           - unique
+
+  - name: synonyms
+    description: >
+      Hand-validated synonyms (step 1b): translations, spellings, US and common
+      names mapped to one master ingredient name. Drawn from the most frequent
+      variants of the OBF face-care extraction. Ingredients that look alike but
+      differ (squalane / squalene, alcohol / alcohol denat…) are deliberately absent.
+    config:
+      column_types:
+        synonym: varchar
+        inci_name: varchar
+        reason: varchar
+    columns:
+      - name: synonym
+        description: Variant as found in ingredient lists (lower case).
+        data_tests:
+          - not_null
+          - unique
+      - name: inci_name
+        description: Master ingredient name.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Kind of variant.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - chemical_name
+                  - common_name
+                  - pharmacopoeia_name
+                  - short_name
+                  - spelling
+                  - translation
+                  - typo
+                  - us_name
+                  - variant

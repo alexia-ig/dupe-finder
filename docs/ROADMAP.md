@@ -87,6 +87,10 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] Seuil de reconnaissance des ingrédients par produit (mesurable avec CosIng)
 - [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
 - [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
+- [ ] Rapprochements laissés de côté à l'étape 1b, à trancher avec CosIng :
+  - [ ] `vitamin e` (8 produits) et `vitamina e` (2) : `tocopherol` ou `tocopheryl acetate` ?
+  - [ ] `ci 77891` (36) et `titanium dioxide` (33) : même molécule, fonctions différentes (pigment ou filtre UV) ;
+  - [ ] `butyrospermum parkii` seul (13) : écrit « Butyrospermum Parkii (Shea Butter) » ou sans précision, beurre ou extrait selon le produit.
 - [ ] PubChem et Wikidata
 - [ ] Module de rapprochement assisté et son jeu d'évaluation
 - [ ] `dim_ingredient` complet

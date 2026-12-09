@@ -1,0 +1,144 @@
+unit_tests:
+  - name: tokenizer_removes_parenthesized_mentions_wherever_they_are
+    description: >
+      US INCI lists put the common name in the middle: the parenthesized mention
+      is removed, the rest of the name is kept.
+    model: int_ingredients_tokenized
+    given:
+      - input: ref('stg_obf__products')
+        rows:
+          - code: p1
+            ingredients_text: >-
+              Aqua (Water), Butyrospermum Parkii (Shea) Butter,
+              Simmondsia Chinensis (Jojoba) Seed Oil
+      - input: ref('stg_seeds__protected_inci_names')
+        rows:
+          - {inci_name: "caprylic/capric triglyceride"}
+    expect:
+      rows:
+        - {code: p1, ingredient_position: 1, ingredient_token: "aqua"}
+        - {code: p1, ingredient_position: 2, ingredient_token: "butyrospermum parkii butter"}
+        - {code: p1, ingredient_position: 3, ingredient_token: "simmondsia chinensis seed oil"}
+
+  - name: tokenizer_keeps_first_slash_term_unless_protected
+    model: int_ingredients_tokenized
+    given:
+      - input: ref('stg_obf__products')
+        rows:
+          - code: p1
+            ingredients_text: "AQUA/WATER/EAU, Caprylic / Capric Triglyceride, Parfum/Fragrance"
+      - input: ref('stg_seeds__protected_inci_names')
+        rows:
+          - {inci_name: "caprylic/capric triglyceride"}
+    expect:
+      rows:
+        - {code: p1, ingredient_position: 1, ingredient_token: "aqua", is_protected_name: false}
+        - code: p1
+          ingredient_position: 2
+          ingredient_token: "caprylic/capric triglyceride"
+          is_protected_name: true
+        - {code: p1, ingredient_position: 3, ingredient_token: "parfum", is_protected_name: false}
+
+  - name: tokenizer_cleans_noise_and_keeps_digit_commas
+    description: >
+      Heading, accents, percentages, footnote marks and bracketed mentions are
+      removed; "1,2-hexanediol" is not split; empty pieces do not take a position.
+    model: int_ingredients_tokenized
+    given:
+      - input: ref('stg_obf__products')
+        rows:
+          - code: p1
+            ingredients_text: >-
+              Ingrédients : Glycérine; [+/- CI 77891], Salicylic Acid 2%*,
+              1,2-Hexanediol, Tocopherol.
+      - input: ref('stg_seeds__protected_inci_names')
+        rows:
+          - {inci_name: "caprylic/capric triglyceride"}
+    expect:
+      rows:
+        - {code: p1, ingredient_position: 1, ingredient_token: "glycerine"}
+        - {code: p1, ingredient_position: 2, ingredient_token: "salicylic acid"}
+        - {code: p1, ingredient_position: 3, ingredient_token: "1,2-hexanediol"}
+        - {code: p1, ingredient_position: 4, ingredient_token: "tocopherol"}
+
+  - name: exclusions_give_one_reason_per_product
+    description: >
+      Other separator first, then too few ingredients, then brand + name
+      duplicates (the most recently modified record is kept).
+    model: int_products_excluded
+    given:
+      - input: ref('stg_obf__products')
+        rows:
+          - code: dash
+            ingredients_text: "aqua - glycerin - parfum - tocopherol"
+            brand_key: a
+            product_name_key: dash cream
+            last_modified_at: "2026-01-01 00:00:00"
+          - code: short
+            ingredients_text: "aqua, glycerin"
+            brand_key: a
+            product_name_key: short cream
+            last_modified_at: "2026-01-01 00:00:00"
+          - code: old
+            ingredients_text: "aqua, glycerin, parfum"
+            brand_key: b
+            product_name_key: day cream
+            last_modified_at: "2025-01-01 00:00:00"
+          - code: new
+            ingredients_text: "aqua, glycerin, parfum"
+            brand_key: b
+            product_name_key: day cream
+            last_modified_at: "2026-01-01 00:00:00"
+          - code: nobrand1
+            ingredients_text: "aqua, glycerin, parfum"
+            brand_key: ""
+            product_name_key: day cream
+            last_modified_at: "2025-01-01 00:00:00"
+          - code: nobrand2
+            ingredients_text: "aqua, glycerin, parfum"
+            brand_key: ""
+            product_name_key: day cream
+            last_modified_at: "2026-01-01 00:00:00"
+      - input: ref('int_ingredients_tokenized')
+        rows:
+          - {code: dash, ingredient_position: 1}
+          - {code: short, ingredient_position: 1}
+          - {code: short, ingredient_position: 2}
+          - {code: old, ingredient_position: 1}
+          - {code: old, ingredient_position: 2}
+          - {code: old, ingredient_position: 3}
+          - {code: new, ingredient_position: 1}
+          - {code: new, ingredient_position: 2}
+          - {code: new, ingredient_position: 3}
+          - {code: nobrand1, ingredient_position: 1}
+          - {code: nobrand1, ingredient_position: 2}
+          - {code: nobrand1, ingredient_position: 3}
+          - {code: nobrand2, ingredient_position: 1}
+          - {code: nobrand2, ingredient_position: 2}
+          - {code: nobrand2, ingredient_position: 3}
+    expect:
+      rows:
+        - code: dash
+          exclusion_reason: non_comma_separator
+          exclusion_detail: ingredient_count=1
+        - code: short
+          exclusion_reason: too_few_ingredients
+          exclusion_detail: ingredient_count=2
+        - code: old
+          exclusion_reason: duplicate_brand_name
+          exclusion_detail: kept_code=new
+
+  - name: matching_uses_synonyms_then_identity
+    model: int_ingredients_matched
+    given:
+      - input: ref('int_ingredients_tokenized')
+        rows:
+          - {code: p1, ingredient_position: 1, ingredient_token: "water"}
+          - {code: p1, ingredient_position: 2, ingredient_token: "squalene"}
+      - input: ref('stg_seeds__synonyms')
+        rows:
+          - {synonym_name: "water", inci_name: "aqua"}
+    expect:
+      rows:
+        - {code: p1, ingredient_position: 1, ingredient_name: "aqua", match_method: synonym}
+        - {code: p1, ingredient_position: 2, ingredient_name: "squalene", match_method: identity}
