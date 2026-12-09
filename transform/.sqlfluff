@@ -8,7 +8,10 @@ exclude_rules = None
 
 [sqlfluff:templater:jinja]
 apply_dbt_builtins = True
-library_path = macros
+# Project macros (inci_weight…) rendered as dbt would.
+load_macros_from_path = macros
+# Python stand-ins for package macros (dbt_utils.generate_surrogate_key): see the module.
+library_path = sqlfluff_libs
 
 [sqlfluff:indentation]
 tab_space_size = 4
