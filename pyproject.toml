@@ -60,4 +60,6 @@ exclude = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Repository root on sys.path so tests import `ingestion` without packaging the project.
+pythonpath = ["."]
 addopts = "-ra --strict-markers"
