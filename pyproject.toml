@@ -10,11 +10,17 @@ dependencies = [
     # compatible dbt ranges, so dbt upgrades are deliberate.
     "dbt-core>=1.12,<1.13",
     "dbt-duckdb>=1.11",
+    # Declared explicitly: the API imports duckdb directly (it was only pulled in by
+    # dbt-duckdb). Same version as the one already locked.
+    "duckdb>=2.0.0",
+    "fastapi>=0.166.0",
     "polars>=2.1.0",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.4",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
