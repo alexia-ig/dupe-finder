@@ -1,0 +1,142 @@
+unit_tests:
+  - name: uv_flag_combines_composition_and_name
+    description: >
+      spf / lsf / fps as a whole word, digits allowed right after; a composition
+      filter alone is enough.
+    model: dim_product
+    given:
+      - input: ref('stg_obf__products')
+        rows:
+          - {code: by_name, product_name: "Crème de jour SPF30"}
+          - {code: by_name_space, product_name: "Fluide LSF 15"}
+          - {code: by_ingredient, product_name: "Day cream"}
+          - {code: none, product_name: "Spfx gel"}
+      - input: ref('int_products_excluded')
+        format: sql
+        rows: |
+          select cast(null as varchar) as code where false
+      - input: ref('int_ingredients_matched')
+        rows:
+          - {code: by_name, ingredient_token: "aqua", ingredient_name: "aqua"}
+          - {code: by_name_space, ingredient_token: "aqua", ingredient_name: "aqua"}
+          - {code: by_ingredient, ingredient_token: "avobenzone", ingredient_name: "avobenzone"}
+          - {code: none, ingredient_token: "aqua", ingredient_name: "aqua"}
+      - input: ref('stg_seeds__uv_filters')
+        rows:
+          - {uv_filter_name: "avobenzone", inci_name: "butyl methoxydibenzoylmethane"}
+    expect:
+      rows:
+        - code: by_name
+          has_uv_filter_ingredient: false
+          has_spf_in_name: true
+          contains_uv_filter: true
+        - code: by_name_space
+          has_uv_filter_ingredient: false
+          has_spf_in_name: true
+          contains_uv_filter: true
+        - code: by_ingredient
+          has_uv_filter_ingredient: true
+          has_spf_in_name: false
+          contains_uv_filter: true
+        - code: none
+          has_uv_filter_ingredient: false
+          has_spf_in_name: false
+          contains_uv_filter: false
+
+  - name: ingredient_weight_and_first_position
+    description: >
+      w(p) = max(1 / sqrt(p), 0.15): 1 at p=1, 0.5 at p=4, floor 0.15 at p=100.
+      An ingredient seen twice keeps its first position.
+    model: fct_product_ingredient
+    overrides:
+      vars:
+        w_min: 0.15
+    given:
+      - input: ref('int_ingredients_matched')
+        rows:
+          - {code: p1, ingredient_position: 1, ingredient_name: "aqua", match_method: identity}
+          - {code: p1, ingredient_position: 4, ingredient_name: "glycerin", match_method: identity}
+          - {code: p1, ingredient_position: 9, ingredient_name: "aqua", match_method: synonym}
+          - {code: p1, ingredient_position: 100, ingredient_name: "parfum", match_method: identity}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: k1, code: p1}
+    expect:
+      rows:
+        - {ingredient_name: "aqua", ingredient_position: 1, ingredient_weight: 1.0, match_method: identity}
+        - {ingredient_name: "glycerin", ingredient_position: 4, ingredient_weight: 0.5, match_method: identity}
+        - {ingredient_name: "parfum", ingredient_position: 100, ingredient_weight: 0.15, match_method: identity}
+
+  - name: similarity_is_weighted_jaccard_within_group
+    description: >
+      A = {aqua: 1, glycerin: 0.5}, B = {aqua: 1, parfum: 0.5}:
+      J = min(1, 1) / (1.5 + 1.5 - 1) = 0.5. C has the same formula as A but
+      another sub-category, D another UV value: neither is a neighbour.
+    model: fct_product_similarity
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: a, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: a, ingredient_key: glycerin, ingredient_weight: 0.5}
+          - {product_key: b, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: b, ingredient_key: parfum, ingredient_weight: 0.5}
+          - {product_key: c, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: c, ingredient_key: glycerin, ingredient_weight: 0.5}
+          - {product_key: d, ingredient_key: aqua, ingredient_weight: 1.0}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: a, code: a, face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: b, code: b, face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: c, code: c, face_care_subcategory: toner, contains_uv_filter: false}
+          - {product_key: d, code: d, face_care_subcategory: serum, contains_uv_filter: true}
+    expect:
+      rows:
+        - product_key: a
+          neighbor_product_key: b
+          neighbor_rank: 1
+          similarity_j: 0.5
+          shared_ingredient_count: 1
+        - product_key: b
+          neighbor_product_key: a
+          neighbor_rank: 1
+          similarity_j: 0.5
+          shared_ingredient_count: 1
+
+  - name: similarity_of_identical_formulas_is_exactly_one
+    description: >
+      Regression: floating-point sums made J = 1.0000000000000004 for two identical
+      11-ingredient formulas (weights of positions 1 to 11).
+    model: fct_product_similarity
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: a, ingredient_key: i01, ingredient_weight: 1.0}
+          - {product_key: a, ingredient_key: i02, ingredient_weight: 0.7071067811865475}
+          - {product_key: a, ingredient_key: i03, ingredient_weight: 0.5773502691896258}
+          - {product_key: a, ingredient_key: i04, ingredient_weight: 0.5}
+          - {product_key: a, ingredient_key: i05, ingredient_weight: 0.4472135954999579}
+          - {product_key: a, ingredient_key: i06, ingredient_weight: 0.4082482904638631}
+          - {product_key: a, ingredient_key: i07, ingredient_weight: 0.3779644730092272}
+          - {product_key: a, ingredient_key: i08, ingredient_weight: 0.35355339059327373}
+          - {product_key: a, ingredient_key: i09, ingredient_weight: 0.3333333333333333}
+          - {product_key: a, ingredient_key: i10, ingredient_weight: 0.31622776601683794}
+          - {product_key: a, ingredient_key: i11, ingredient_weight: 0.30151134457776363}
+          - {product_key: b, ingredient_key: i01, ingredient_weight: 1.0}
+          - {product_key: b, ingredient_key: i02, ingredient_weight: 0.7071067811865475}
+          - {product_key: b, ingredient_key: i03, ingredient_weight: 0.5773502691896258}
+          - {product_key: b, ingredient_key: i04, ingredient_weight: 0.5}
+          - {product_key: b, ingredient_key: i05, ingredient_weight: 0.4472135954999579}
+          - {product_key: b, ingredient_key: i06, ingredient_weight: 0.4082482904638631}
+          - {product_key: b, ingredient_key: i07, ingredient_weight: 0.3779644730092272}
+          - {product_key: b, ingredient_key: i08, ingredient_weight: 0.35355339059327373}
+          - {product_key: b, ingredient_key: i09, ingredient_weight: 0.3333333333333333}
+          - {product_key: b, ingredient_key: i10, ingredient_weight: 0.31622776601683794}
+          - {product_key: b, ingredient_key: i11, ingredient_weight: 0.30151134457776363}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: a, code: a, face_care_subcategory: serum, contains_uv_filter: false}
+          - {product_key: b, code: b, face_care_subcategory: serum, contains_uv_filter: false}
+    expect:
+      rows:
+        - {product_key: a, neighbor_product_key: b, similarity_j: 1.0}
+        - {product_key: b, neighbor_product_key: a, similarity_j: 1.0}

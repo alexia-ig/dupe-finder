@@ -40,13 +40,14 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1b — dbt minimal
 
-- [ ] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
-- [ ] Staging
-- [ ] Découpage des listes d'ingrédients en tokens ordonnés
-- [ ] Normalisation simple : token nettoyé pris tel quel (`identity`) et petite table de synonymes
-- [ ] Score « formule partagée » seul (J, Jaccard pondéré)
-- [ ] Cible Makefile `build`
+- [x] Sources dbt sur le Parquet (`data/raw/` en `dev`, `tests/fixtures/` en `ci`)
+- [x] Staging
+- [x] Découpage des listes d'ingrédients en tokens ordonnés
+- [x] Normalisation simple : token nettoyé pris tel quel (`identity`) et petite table de synonymes
+- [x] Score « formule partagée » seul (J, Jaccard pondéré)
+- [x] Cible Makefile `build`
 - **Sortie :** top voisins calculé pour chaque produit, tests dbt au vert en `dev` et en `ci`.
+  - Bilan (`dev`, export `ff6f2aa`) : 929 produits retenus sur 1 028, 99 exclus avec leur motif ; 914 ont au moins un voisin. Les 15 autres ne partagent aucun ingrédient avec un produit de leur groupe (sous-catégorie × filtre UV), souvent des groupes de 1 ou 2 produits.
 
 > **Décisions de l'étape 1b.** Principe : le plus simple qui reste juste, le reste est noté pour la phase 2.
 >
