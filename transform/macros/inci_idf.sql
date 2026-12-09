@@ -13,7 +13,7 @@
     )
 {%- endmacro %}
 
-{#- Position x rarity weight: w(p) x idf ^ idf_power (idf_power = 1 by default). -#}
+{#- Position x rarity weight: w(p) x idf ^ idf_power (idf_power = 0.5 by default). -#}
 {% macro rarity_weight(weight_column, idf_column) -%}
     cast(
         {{ weight_column }} * pow(cast({{ idf_column }} as double), {{ var('idf_power') }})

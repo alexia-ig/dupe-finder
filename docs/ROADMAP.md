@@ -65,11 +65,18 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1b+ — Pondération par rareté
 
-- [ ] Poids d'un ingrédient = poids de position × idf, avec idf = ln(N / nombre de produits qui contiennent l'ingrédient), N = produits retenus
-- [ ] J sans idf conservé dans une colonne à part, pour comparer
+- [x] Poids d'un ingrédient = poids de position × idf, avec idf = ln(N / nombre de produits qui contiennent l'ingrédient), N = produits retenus
+- [x] J sans idf conservé dans une colonne à part, pour comparer
 - **Sortie :** les mêmes 5 exemples que l'étape 1b (un par sous-catégorie, meilleur voisin au J médian), présentés avant et après, et la distribution du J du meilleur voisin avant et après.
 
 > **Pourquoi.** À l'étape 1b, la ressemblance des sérums et des masques vient surtout de la base (eau, glycérine, propanediol), présente presque partout : l'idf réduit le poids de ces ingrédients communs. Étape validée séparément, après la fusion de 1b.
+>
+> **Décisions prises.**
+>
+> - **Exposant réglable** : poids = w(p) × idf^`idf_power`, **0,5 par défaut** (comparaison avant / idf^1 / idf^0,5 dans [SCORING.md](SCORING.md)). Avec 1, la rareté écrase la position.
+> - **Ingrédients présents partout** : pas de plancher (l'eau a un idf de 0,10) ; une union de poids nulle écarte la paire.
+> - **Ingrédients vus dans un seul produit** : idf = 0 (seuil `idf_min_product_count` = 2). 2 697 ingrédients sur 3 998 sont dans ce cas, dans 667 produits sur 906 ; avec l'idf brut, ils pesaient en médiane 17 % du poids d'un produit sans pouvoir être communs.
+> - Le classement des voisins se fait sur `similarity_j_idf` ; `similarity_j` (position seule) reste à côté.
 
 ### 1c — API
 
@@ -122,6 +129,8 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] `fct_product_similarity` complet et explication du score dans l'API et le front
 - [ ] Comparaison d'une liste INCI collée (US4)
 - [ ] 20 paires de référence
+- [ ] Réglage définitif de `idf_power` (0,5 depuis l'étape 1b+) sur le Rappel@5 des paires de référence
+- [ ] Alléger de façon ciblée les ingrédients sans rapport avec l'efficacité, à partir des fonctions CosIng : allergènes de parfum à déclarer selon la réglementation européenne, conservateurs, régulateurs de pH. Justification (étape 1b+, idf^1) : la Butcher's Son Hydro Cream entrait dans le top 3 d'une crème L'Oréal grâce à deux allergènes de parfum (`alpha-isomethyl ionone`, `citronellol`), et le sérum Balea était rapproché par ses conservateurs (`sorbic acid`, `benzoic acid`, `dehydroacetic acid`).
 - [ ] Tests unitaires dbt (`unit_tests`) sur les deux cas de la règle d'actifs ([SCORING.md](SCORING.md)) :
   - [ ] référence avec actif clé, candidat sans actif commun → score plafonné à 40
   - [ ] référence sans actif clé → A retirée, score = 100 × (0,85 J + 0,15 F)

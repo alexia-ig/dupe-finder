@@ -19,9 +19,22 @@ $$
 $$
 
 - $N$ : nombre de produits retenus ; $n_i$ : nombre de produits retenus qui contiennent l'ingrédient $i$.
-- $\alpha$ = `idf_power` (1 par défaut) : un exposant inférieur à 1 atténue la rareté face à la position.
+- $\alpha$ = `idf_power` (**0,5** par défaut, voir la décision ci-dessous) : un exposant inférieur à 1 atténue la rareté face à la position.
 - **Pas de plancher** : un ingrédient présent partout a un idf proche de 0, c'est l'effet recherché. Si l'union des poids de deux produits vaut 0, la paire est écartée (pas de 0/0).
 - **Ingrédients vus dans un seul produit** (moins de `idf_min_product_count` = 2 produits) : idf = 0. Ils ne peuvent jamais être communs à deux produits, ils ne feraient que gonfler l'union ; ce sont souvent des erreurs de saisie. Un actif rare mais réel sera pris en compte par la composante A.
+
+**Décision sur l'exposant (étape 1b+, 2026-12-09).** Trois versions comparées sur les 906 soins visage retenus (`dev`, export `ff6f2aa`). Les valeurs de J ne sont pas comparables d'une version à l'autre (l'idf change l'échelle) : seuls l'ordre et le contenu des voisins se comparent.
+
+| | Avant (position seule) | idf^1 | idf^0,5 |
+| --- | --- | --- | --- |
+| J du meilleur voisin : p10 · médiane · p90 | 0,164 · 0,286 · 0,539 | 0,098 · 0,178 · 0,473 | 0,132 · 0,213 · 0,511 |
+| Top 3 identiques à « avant » | — | 63,5 % | 73,5 % |
+| Meilleur voisin identique à « avant » | — | 61,9 % | 72,8 % |
+| Part des top 3 de la même marque que la référence | 12,4 % | 12,8 % | 12,9 % |
+
+- Les deux versions avec idf font disparaître l'eau et la glycérine des ingrédients communs les plus lourds. Ce qui ressort décrit la technologie de la formule (acides gras et potasse des mousses savon, polymères et peptides des crèmes).
+- **idf^1 : la rareté écrase la position.** Des ingrédients de fin de liste (moins de 1 %, ordre libre) deviennent décisifs. Exemples : la Butcher's Son Hydro Cream entre dans le top 3 d'une crème L'Oréal grâce à deux allergènes de parfum (`alpha-isomethyl ionone`, `citronellol`) ; le sérum Balea est rapproché par ses conservateurs (`sorbic acid`, `benzoic acid`, `dehydroacetic acid`).
+- **idf^0,5 retenu** (décision d'Alexia Igué) : la base commune ne domine plus, sans donner le premier rôle aux ingrédients mineurs. Réglage définitif en phase 3 avec le Rappel@5 sur les paires de référence.
 
 **Composantes du score.**
 
