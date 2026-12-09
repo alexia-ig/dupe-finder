@@ -49,3 +49,9 @@ vars:
   # in a single product can never be shared, it would only inflate the union (and is
   # often a data-entry artefact).
   idf_min_product_count: 2
+  # Similarity labels on similarity_j_idf (step 1c). PROVISIONAL, from the dev
+  # distribution (0.50 ~ 90th percentile of the best neighbour); tuned at step 1d by
+  # looking at results in the interface. Below the last threshold: no label.
+  label_very_close_min: 0.50
+  label_close_min: 0.35
+  label_somewhat_close_min: 0.20

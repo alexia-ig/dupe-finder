@@ -62,6 +62,22 @@ Les coefficients sont des hypothèses de départ, à ajuster sur le jeu de 20 pa
 - Les produits de fiabilité faible ([DATA_MODEL.md](DATA_MODEL.md)) sont affichés avec un badge, jamais masqués sans le dire.
 - Même marque et même nom normalisé : exclu des résultats (c'est le même produit).
 
+**Score affiché et étiquettes (étape 1c, provisoires).**
+
+- **Score de 0 à 100** = arrondi de 100 × J avec poids de rareté (`similarity_score`). En attendant A et F (phase 3), il ne contient que J. **Ce n'est pas un pourcentage de ressemblance** et il ne doit pas être affiché comme tel : un score de 50 ne veut pas dire « 50 % de la formule en commun ». L'interface affiche l'étiquette.
+- **Étiquettes**, calculées dans dbt sur `similarity_j_idf`, seuils en variables :
+
+  | Étiquette | Code | Seuil (`vars`) |
+  | --- | --- | --- |
+  | Très proche | `very_close` | ≥ 0,50 (`label_very_close_min`) |
+  | Proche | `close` | ≥ 0,35 (`label_close_min`) |
+  | Assez proche | `somewhat_close` | ≥ 0,20 (`label_somewhat_close_min`) |
+  | (aucune) | null | < 0,20 : le voisin est renvoyé sans étiquette |
+
+- **Origine des seuils** : distribution réelle (`dev`, 906 produits). Le meilleur voisin a un J idf de 0,167 au 25ᵉ centile, 0,213 en médiane, 0,288 au 75ᵉ, 0,511 au 90ᵉ ; 0,50 correspond donc à peu près au 90ᵉ centile. Sur les 4 439 paires du top 5 : 4 % « Très proche », 3 % « Proche », 23 % « Assez proche », 69 % sans étiquette.
+- **Pour l'étape 1d** : **392 produits sur 906 (43 %) n'ont aucun voisin étiqueté** dans leur top 5 (dont 14 sans aucun voisin). La part varie beaucoup selon la sous-catégorie : nettoyant 26 %, crème hydratante 44 %, masque 44 %, sérum 49 %, tonique 59 %, `face_other` 78 %, contour des yeux 86 %. L'interface devra dire clairement quand aucun produit vraiment proche n'existe.
+- Seuils **provisoires**, à caler à l'étape 1d en regardant les résultats dans l'interface.
+
 **Explicabilité.** L'API renvoie, pour chaque résultat, les trois composantes, la liste des ingrédients communs classés par contribution, et ceux propres à chaque produit. L'interface traduit cela en phrases : « mêmes 3 actifs principaux, 78 % de la formule en commun ».
 
 **Évaluation.** Rappel@5 sur les paires de référence, suivi dans un modèle dbt dédié pour voir l'effet de chaque changement de réglage.
