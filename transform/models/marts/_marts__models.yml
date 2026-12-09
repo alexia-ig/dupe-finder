@@ -18,6 +18,8 @@ models:
         description: Product name as entered in OBF.
       - name: brands
         description: Brand(s) as entered in OBF.
+      - name: brand_key
+        description: Brand, lower case, whitespace collapsed ('' if missing).
       - name: face_care_subcategory
         description: Face-care sub-category (rule R1). Similarity stays within it.
         data_tests:
@@ -132,7 +134,8 @@ models:
       sub-category and the same `contains_uv_filter`, ranked on J (weighted
       Jaccard on all ingredients). Step 1b: J only; the full score (A, F, cap at
       40) comes later. A product without any shared ingredient in its group has no
-      row.
+      row. Same brand with J = 1 is not a neighbour (most likely the same product
+      under a translated name).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

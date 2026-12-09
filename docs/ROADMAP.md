@@ -47,7 +47,7 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [x] Score « formule partagée » seul (J, Jaccard pondéré)
 - [x] Cible Makefile `build`
 - **Sortie :** top voisins calculé pour chaque produit, tests dbt au vert en `dev` et en `ci`.
-  - Bilan (`dev`, export `ff6f2aa`) : 929 produits retenus sur 1 028, 99 exclus avec leur motif ; 914 ont au moins un voisin. Les 15 autres ne partagent aucun ingrédient avec un produit de leur groupe (sous-catégorie × filtre UV), souvent des groupes de 1 ou 2 produits.
+  - Bilan (`dev`, export `ff6f2aa`, règle R1.1) : 906 produits retenus sur 1 005, 99 exclus avec leur motif ; 892 ont au moins un voisin. Les 14 autres ne partagent aucun ingrédient avec un produit de leur groupe (sous-catégorie × filtre UV), souvent des groupes de 1 ou 2 produits.
 
 > **Décisions de l'étape 1b.** Principe : le plus simple qui reste juste, le reste est noté pour la phase 2.
 >
@@ -60,6 +60,8 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 > - **Bascule `dev` / `ci`** : le chemin du Parquet source est une variable dbt (`obf_face_care_path`) ; le Makefile la fait pointer vers la fixture quand `DBT_TARGET=ci`. La CI lance `make build DBT_TARGET=ci` après `make check`.
 > - **Méthode de rapprochement** : `identity` (le token nettoyé sert lui-même de nom maître) ou `synonym`. La méthode `exact` arrivera avec CosIng en phase 2, quand le rapprochement sera validé contre un référentiel.
 > - **Voisins** : top 20 par produit, même sous-catégorie et même `contains_uv_filter`, classés sur J seul.
+> - **Même produit sous deux noms** : deux produits de la même marque avec J = 1 ne sont pas proposés comme voisins (très probablement le même produit traduit, par exemple CeraVe « Hydraterende Reinigingscrème » et « Hydrating Facial Cleanser »).
+> - **Produits pour ongles** : exclus par la règle R1.1 (amendement 1 de l'[ADR 0002](adr/0002-regle-filtre-soins-visage.md)) : 22 dissolvants et 1 produit dépilatoire gardés à tort par l'exception « démaquillants ».
 
 ### 1c — API
 
@@ -88,6 +90,7 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] Seuil de reconnaissance des ingrédients par produit (mesurable avec CosIng)
 - [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
 - [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
+- [ ] Dédoublonnage multilingue complet : un même produit vendu sous des noms traduits (à l'étape 1b, seule la règle « même marque et J = 1 » l'écarte des voisins)
 - [ ] Rapprochements laissés de côté à l'étape 1b, à trancher avec CosIng :
   - [ ] `vitamin e` (8 produits) et `vitamina e` (2) : `tocopherol` ou `tocopheryl acetate` ?
   - [ ] `ci 77891` (36) et `titanium dioxide` (33) : même molécule, fonctions différentes (pigment ou filtre UV) ;

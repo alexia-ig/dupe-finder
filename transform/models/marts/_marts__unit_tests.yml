@@ -140,3 +140,30 @@ unit_tests:
       rows:
         - {product_key: a, neighbor_product_key: b, similarity_j: 1.0}
         - {product_key: b, neighbor_product_key: a, similarity_j: 1.0}
+
+  - name: same_brand_identical_formula_is_not_a_neighbor
+    description: >
+      Same brand and J = 1 is most likely the same product under a translated name
+      (CeraVe "Hydraterende Reinigingscrème" / "Hydrating Facial Cleanser"): not a
+      neighbour. The same formula from another brand is a real dupe and stays.
+    model: fct_product_similarity
+    given:
+      - input: ref('fct_product_ingredient')
+        rows:
+          - {product_key: nl, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: nl, ingredient_key: glycerin, ingredient_weight: 0.5}
+          - {product_key: en, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: en, ingredient_key: glycerin, ingredient_weight: 0.5}
+          - {product_key: other, ingredient_key: aqua, ingredient_weight: 1.0}
+          - {product_key: other, ingredient_key: glycerin, ingredient_weight: 0.5}
+      - input: ref('dim_product')
+        rows:
+          - {product_key: nl, code: nl, brand_key: cerave, face_care_subcategory: cleanser, contains_uv_filter: false}
+          - {product_key: en, code: en, brand_key: cerave, face_care_subcategory: cleanser, contains_uv_filter: false}
+          - {product_key: other, code: other, brand_key: other brand, face_care_subcategory: cleanser, contains_uv_filter: false}
+    expect:
+      rows:
+        - {product_key: nl, neighbor_product_key: other, neighbor_rank: 1, similarity_j: 1.0}
+        - {product_key: en, neighbor_product_key: other, neighbor_rank: 1, similarity_j: 1.0}
+        - {product_key: other, neighbor_product_key: en, neighbor_rank: 1, similarity_j: 1.0}
+        - {product_key: other, neighbor_product_key: nl, neighbor_rank: 2, similarity_j: 1.0}
