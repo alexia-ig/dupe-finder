@@ -93,8 +93,29 @@ Ce module s'insère entre l'étape 5 (rapprochement flou) et l'étape 6 (non rec
 
 ## 3. Dictionnaire de données
 
-*À compléter au fil des phases 2 à 4.* Une ligne par colonne exposée (marts consommés par l'API). La version de référence vit dans les fichiers YAML dbt (`description:`) ; ce tableau en est la vue métier.
+Une ligne par colonne exposée par l'API (étape 1c), à compléter au fil des phases 2 à 4. La version de référence vit dans les fichiers YAML dbt (`description:`) ; ce tableau en est la vue métier. La dernière colonne donne le champ JSON correspondant.
 
-| Modèle | Colonne | Type | Définition métier | Source / règle | Test(s) |
-| --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — |
+| Modèle | Colonne | Type | Définition métier | Source / règle | Test(s) | Champ API |
+| --- | --- | --- | --- | --- | --- | --- |
+| `dim_product` | `code` | texte | Code-barres du produit, identifiant dans l'API | OBF `code` | non nul, unique | `code` |
+| `dim_product` | `product_name` | texte | Nom du produit tel que saisi dans OBF | OBF, nul si vide | — | `name` |
+| `dim_product` | `brands` | texte | Marque(s) telle(s) que saisie(s), séparées par des virgules | OBF, nul si vide ; non normalisées (phase 2) | — | `brand` |
+| `dim_product` | `face_care_subcategory` | texte | Sous-catégorie de soin visage ; la comparaison reste à l'intérieur | Règle R1.1 ([ADR 0002](adr/0002-regle-filtre-soins-visage.md)) | non nul, 7 valeurs acceptées | `subcategory` |
+| `dim_product` | `contains_uv_filter` | booléen | Le produit contient un filtre UV ; comparé seulement à valeur égale | Filtre organique de la composition (seed `uv_filters`) ou `spf`/`lsf`/`fps` dans le nom | non nul | `contains_uv_filter` |
+| `dim_product` | `ingredient_count` | entier | Nombre d'ingrédients distincts après normalisation | `int_ingredients_matched` | non nul, ≥ 3 | `ingredient_count` |
+| `dim_product` | `obf_url` | texte | Fiche du produit sur Open Beauty Facts | `https://world.openbeautyfacts.org/product/<code>` | non nul | `obf_url` |
+| `dim_product` | `search_text` | texte | Clé de recherche : marque et nom, minuscules, sans accents | Calculée dans dbt | non nul | (recherche) |
+| `fct_product_ingredient` | `ingredient_position` | entier | Rang de l'ingrédient dans la liste INCI (première occurrence) | `int_ingredients_tokenized` | non nul | `ingredients[].position` |
+| `fct_product_ingredient` | `ingredient_name` | texte | Nom maître de l'ingrédient | Token nettoyé ou synonyme | non nul | `ingredients[].name` |
+| `fct_product_ingredient` | `match_method` | texte | Méthode de rapprochement | `identity` ou `synonym` (`exact` avec CosIng en phase 2) | valeurs acceptées | `ingredients[].match_method` |
+| `fct_product_similarity` | `neighbor_rank` | entier | Rang du voisin, 1 = le plus proche | Tri sur J idf, puis J, ingrédients communs, code | non nul, 1 à 20 | `dupes[].rank` |
+| `fct_product_similarity` | `similarity_score` | entier | Score affiché de 0 à 100 ; **pas un pourcentage de ressemblance** | arrondi de 100 × `similarity_j_idf` ([SCORING.md](SCORING.md)) | non nul, 0 à 100 | `dupes[].score` |
+| `fct_product_similarity` | `similarity_level` | texte | Code de l'étiquette de ressemblance | Seuils provisoires en `vars` (0,50 / 0,35 / 0,20) | valeurs acceptées | `dupes[].level` |
+| `fct_product_similarity` | `similarity_label` | texte | Étiquette affichée : Très proche, Proche, Assez proche, ou nulle | Mêmes seuils | valeurs acceptées | `dupes[].label` |
+| `fct_product_similarity` | `similarity_j_idf` | décimal | J pondéré par la position et la rareté, de 0 à 1 ; critère de tri | [SCORING.md](SCORING.md) | non nul, 0 à 1 | `dupes[].similarity_j_idf` |
+| `fct_product_similarity` | `similarity_j` | décimal | J pondéré par la position seule (étape 1b), pour comparaison | [SCORING.md](SCORING.md) | non nul, 0 à 1 | `dupes[].similarity_j` |
+| `fct_product_similarity` | `shared_ingredient_count` | entier | Nombre d'ingrédients communs | Jointure sur les ingrédients | non nul, ≥ 1 ; égal au nombre de lignes d'explication | `dupes[].shared_ingredient_count` |
+| `fct_product_similarity_ingredient` | `ingredient_name` | texte | Ingrédient commun à la paire | `fct_product_ingredient` | non nul | `dupes[].top_shared_ingredients[].name` |
+| `fct_product_similarity_ingredient` | `ingredient_position` | entier | Position dans le produit de référence | idem | non nul | `…position` |
+| `fct_product_similarity_ingredient` | `neighbor_ingredient_position` | entier | Position dans le produit proche | idem | non nul | `…neighbor_position` |
+| `fct_product_similarity_ingredient` | `contribution_rank` | entier | Ordre de contribution à J (1 = le plus lourd) ; l'API garde les 5 premiers | Plus petit des deux poids de rareté | non nul, unique par paire | (ordre de la liste) |

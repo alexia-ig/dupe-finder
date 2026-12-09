@@ -80,8 +80,19 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 
 ### 1c — API
 
-- [ ] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
+- [x] FastAPI en lecture seule : recherche d'un produit, top 5 des produits proches
+- [x] Fiche produit, `/health`, documentation OpenAPI, CORS limité à localhost
+- [x] Score de 0 à 100, étiquettes de ressemblance et ingrédients communs calculés dans dbt
+- [x] Tests des routes (base DuckDB construite dans le test) et tests d'intégration en CI sur la base `ci`
+- [x] Cibles Makefile `api` et `test-integration`
 - **Sortie :** les deux routes répondent en local, avec leurs tests.
+
+> **Décisions prises.**
+>
+> - **Dépendances** : `fastapi` et `uvicorn` (principal), `httpx` (dev) ; `duckdb` déclaré explicitement (l'API l'importe directement), à la version déjà verrouillée.
+> - **Aucun calcul dans l'API** : score, étiquettes, recherche normalisée (`search_text`) et ingrédients communs (`fct_product_similarity_ingredient`) viennent de dbt.
+> - **Étiquettes** « Très proche / Proche / Assez proche » : seuils provisoires 0,50 / 0,35 / 0,20 en `vars`, à caler à l'étape 1d. Le score de 0 à 100 n'est pas un pourcentage et ne s'affiche pas comme tel ([SCORING.md](SCORING.md)).
+> - `/compare/inci` reportée.
 
 ### 1d — Front
 
@@ -106,6 +117,7 @@ Quatre étapes, avec un point d'arrêt et de validation après chacune.
 - [ ] Listes à séparateurs autres que la virgule (tirets, points, puces, retours à la ligne), exclues à l'étape 1b
 - [ ] Listes en plusieurs langues (95 produits dans l'audit) et mentions « may contain »
 - [ ] Dédoublonnage multilingue complet : un même produit vendu sous des noms traduits (à l'étape 1b, seule la règle « même marque et J = 1 » l'écarte des voisins)
+- [ ] Normalisation des marques : variantes d'une même marque comptées comme des marques différentes (« Vivi verde » et « vivi verde coop » ; « Garnier Skinactive », « Garnier » et « L'Oréal, L'Oreal Consumer products, Garnier »). Conséquence : les règles « même marque » (doublons, J = 1) ne les voient pas
 - [ ] Rapprochements laissés de côté à l'étape 1b, à trancher avec CosIng :
   - [ ] `vitamin e` (8 produits) et `vitamina e` (2) : `tocopherol` ou `tocopheryl acetate` ?
   - [ ] `ci 77891` (36) et `titanium dioxide` (33) : même molécule, fonctions différentes (pigment ou filtre UV) ;

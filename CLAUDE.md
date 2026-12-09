@@ -35,6 +35,9 @@ make ingest      # télécharge l'export OBF (version OBF_REVISION, épinglée),
 make audit       # indicateurs de l'extraction -> data/raw/obf_face_care.audit.md
 make fixture     # tire la fixture CI de 200 produits -> tests/fixtures/ (déterministe)
 make build       # dbt build (seeds, modèles, tests) sur DBT_TARGET ; en dev, après make ingest
+make api         # API en lecture seule sur http://127.0.0.1:8000 (doc OpenAPI sur /docs),
+                 # base data/<DBT_TARGET>.duckdb (variable DUPE_FINDER_DB_PATH)
+make test-integration  # tests de l'API sur la base construite par make build (DBT_TARGET)
                  # (en ci, lit la fixture tests/fixtures/ via la variable dbt obf_face_care_path)
 ```
 

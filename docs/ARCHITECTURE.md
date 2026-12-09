@@ -81,15 +81,18 @@ La stack reste gratuite, locale d'abord, et alignée sur les offres Analytics En
 
 ## 3. API et interface web
 
-L'API expose cinq routes en lecture seule. L'interface tient en quatre pages.
+L'API expose six routes en lecture seule. L'interface tient en quatre pages.
 
 | Méthode | Route | Rôle | Réponse principale |
 | --- | --- | --- | --- |
+| GET | `/health` | État du service | Statut et nombre de produits ; 503 si la base est indisponible |
 | GET | `/products/search?q=` | Autocomplétion nom ou marque, filtrable par univers (soins ou parfums) | 10 produits max : id, nom, marque |
 | GET | `/products/{id}` | Fiche produit | INCI ou notes normalisés, liens, score qualité |
 | GET | `/products/{id}/dupes?limit=5` | Produits proches | Liste triée : score, composantes J/A/F, ingrédients communs |
 | POST | `/compare/inci` | Comparer une liste INCI collée (soins uniquement) | Tokens reconnus ou non + top 5 |
 | GET | `/meta/quality` | Indicateurs de qualité | Dernière valeur et historique par règle |
+
+> **Périmètre de l'étape 1c.** Routes livrées : `/health`, `/products/search`, `/products/{id}` et `/products/{id}/dupes`, sur les soins visage seulement (pas de filtre par univers). `/dupes` renvoie le score de 0 à 100 (J avec poids de rareté seul ; les composantes A et F arrivent en phase 3), une étiquette de ressemblance et les ingrédients communs les plus lourds, tous calculés dans dbt. `/compare/inci` et `/meta/quality` sont reportées. L'API lit le fichier DuckDB en lecture seule, une connexion par requête ; documentation OpenAPI sur `/docs` (`make api`).
 
 **Pages.**
 
